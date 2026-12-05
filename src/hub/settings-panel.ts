@@ -1,11 +1,9 @@
 import { isTouchDevice } from '../../shared/device';
-import { extraKeyUses, extraUsesText } from '../../shared/extra-controls';
 import { cssColor, PALETTES } from '../../shared/palette';
 import {
   DEFAULT_KEY_LABELS,
   DEFAULT_SEAT_KEY_LABELS,
   getSettings,
-  keyClash,
   keyRestoreBlocker,
   type KeyBinding,
   onSettingsChange,
@@ -15,29 +13,14 @@ import {
   type Seat,
   SEAT_ACTIONS,
   type SeatAction,
-  seatKeyClash,
   seatKeyRestoreBlocker,
-  seatKeyUse,
-  type SeatKeyUse,
   SEATS,
   type Settings,
   toGameSpeed,
   updateSettings,
 } from '../../shared/settings';
 
-/** Pause and Mute: the actions every game answers to, whatever else its keys and buttons do. */
-export const isSharedAction = (action: RebindableAction): boolean => action === 'pause' || action === 'mute';
-
-export const ACTION_NAMES: Record<RebindableAction, string> = {
-  left: 'Move left',
-  right: 'Move right',
-  up: 'Up / jump / thrust',
-  down: 'Down / slide / soft drop',
-  action: 'Action (launch, fire, jump)',
-  alt: 'Alternate (warp, slide)',
-  pause: 'Pause',
-  mute: 'Mute',
-};
+import { ACTION_NAMES, keyAssignMessage, seatKeyAssignMessage, seatUseName } from './binding-decisions';
 
 /** Friendly label for a pressed key: "Space", arrows as symbols, letters uppercase. */
 function keyLabel(e: KeyboardEvent): string {
@@ -47,12 +30,6 @@ function keyLabel(e: KeyboardEvent): string {
   if (e.key.length === 1) return e.key.toUpperCase();
   return e.key;
 }
-
-/** Keys that cannot be bound: Tab moves focus, and these modifiers and system keys belong to the browser or OS. */
-const UNBINDABLE = new Set(['Tab', 'Control', 'Alt', 'AltGraph', 'Meta', 'OS', 'CapsLock', 'ContextMenu', 'Unidentified', 'Dead', 'Process']);
-
-/** What a key is used for in two-player modes, for a message: "Player 1's Move left", or "Pause". */
-const seatUseName = (use: SeatKeyUse): string => (use.seat ? `Player ${use.seat}'s ${ACTION_NAMES[use.action]}` : ACTION_NAMES[use.action]);
 
 /** One row of a bindings table: the action, its key, Change, and Default once it has a custom key. */
 function bindingRow(name: string, label: string, custom: boolean, onChange: (button: HTMLButtonElement) => void, onDefault: () => void): HTMLTableRowElement {
@@ -182,30 +159,6 @@ export function initSettingsPanel(): void {
     button.classList.add('listening');
   };
 
-  /** Gives a solo action a key, and returns what to tell the player (empty when nothing). */
-  const assignKey = (action: RebindableAction, binding: KeyBinding): string => {
-    const clash = keyClash(action, binding.code);
-    if (clash) return `${binding.label} is already used for ${ACTION_NAMES[clash]}. Pick another key, or change that one first.`;
-    updateSettings({ bindings: { ...getSettings().bindings, [action]: binding } });
-    if (!isSharedAction(action)) return '';
-    // Pause and Mute work in every game, so say when a game already uses the key for something of its own.
-    const uses = extraKeyUses(binding.code);
-    if (uses.length) return `${binding.label} is also used by ${extraUsesText(uses)}. One press will do both there.`;
-    // Two-player modes keep the seats' keys, and fall back to the default Pause or Mute keys there.
-    const seatUse = seatKeyUse(binding.code);
-    if (seatUse) return `${seatUseName(seatUse)} uses ${binding.label} in two-player modes, so ${ACTION_NAMES[action]} stays on ${DEFAULT_KEY_LABELS[action]} there.`;
-    return '';
-  };
-
-  /** Gives one seat's action a key, and returns what to tell the player (empty when nothing). */
-  const assignSeatKey = (seat: Seat, action: SeatAction, binding: KeyBinding): string => {
-    const clash = seatKeyClash(seat, action, binding.code);
-    if (clash) return `${binding.label} is already used for ${seatUseName(clash)}. Pick another key, or change that one first.`;
-    const seatBindings = getSettings().seatBindings;
-    updateSettings({ seatBindings: { ...seatBindings, [seat]: { ...seatBindings[seat], [action]: binding } } });
-    return '';
-  };
-
   // Capture the next key press for the action being rebound. Escape cancels.
   window.addEventListener(
     'keydown',
@@ -217,12 +170,19 @@ export function initSettingsPanel(): void {
       listening = null;
       if (e.key !== 'Escape') {
         const binding: KeyBinding = { code: e.keyCode, label: keyLabel(e) };
-        let problem: string;
-        if (UNBINDABLE.has(e.key)) problem = `${binding.label} can't be used for controls.`;
-        else if (seat) problem = assignSeatKey(seat, action as SeatAction, binding);
-        else problem = assignKey(action, binding);
+        const decision = seat
+          ? seatKeyAssignMessage(seat, action as SeatAction, binding, e.key)
+          : keyAssignMessage(action, binding, e.key);
+        if (decision.save) {
+          if (seat) {
+            const seatBindings = getSettings().seatBindings;
+            updateSettings({ seatBindings: { ...seatBindings, [seat]: { ...seatBindings[seat], [action]: binding } } });
+          } else {
+            updateSettings({ bindings: { ...getSettings().bindings, [action]: binding } });
+          }
+        }
         render();
-        (seat ? noteSeat : note)(problem);
+        (seat ? noteSeat : note)(decision.note);
         return;
       }
       render();
