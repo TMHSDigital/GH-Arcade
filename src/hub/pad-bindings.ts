@@ -1,16 +1,14 @@
-import { extraButtonUses, extraUsesText } from '../../shared/extra-controls';
 import {
   getSettings,
   onSettingsChange,
   padButtonFor,
   padButtonLabel,
-  padClash,
   padRestoreBlocker,
   REBINDABLE,
   type RebindableAction,
   updateSettings,
 } from '../../shared/settings';
-import { ACTION_NAMES, isSharedAction } from './settings-panel';
+import { ACTION_NAMES, nextPadPress, padAssignMessage } from './binding-decisions';
 
 /**
  * Wires up the "Gamepad controls" section of the settings dialog: each action shows its gamepad
@@ -59,16 +57,11 @@ export function initPadPanel(): void {
 
   /** Gives an action a button, unless another action already uses it. */
   const assign = (action: RebindableAction, button: number) => {
-    const clash = padClash(action, button);
-    if (clash) {
-      render();
-      note(`${padButtonLabel(button)} is already used for ${ACTION_NAMES[clash]}. Pick another button, or change that one first.`);
-      return;
+    const decision = padAssignMessage(action, button);
+    if (decision.save) {
+      updateSettings({ padBindings: { ...getSettings().padBindings, [action]: { button } } });
     }
-    updateSettings({ padBindings: { ...getSettings().padBindings, [action]: { button } } });
-    // Pause and Mute work in every game, so say when a game already uses the button for something of its own.
-    const uses = isSharedAction(action) ? extraButtonUses(button) : [];
-    note(uses.length ? `${padButtonLabel(button)} is also used by ${extraUsesText(uses)}. One press will do both there.` : '');
+    note(decision.note);
   };
 
   /** Puts one action back on its default button, unless another action has since been given it. */
@@ -90,14 +83,13 @@ export function initPadPanel(): void {
       listening = null;
       return;
     }
-    const down = pressedNow();
-    // A button that was already down has to be let go before it can count as a press.
-    for (const id of listening.held) if (!down.has(id)) listening.held.delete(id);
-    const fresh = [...down].find((id) => !listening!.held.has(id));
-    if (fresh !== undefined) {
+    // A button already down has to be let go before it can count as a press.
+    const { held, button } = nextPadPress(listening.held, pressedNow());
+    listening.held = held;
+    if (button !== null) {
       const { action } = listening;
       listening = null;
-      assign(action, Number(fresh.split(':')[1]));
+      assign(action, button);
       render();
       return;
     }
