@@ -9,6 +9,12 @@ Notable changes to GH Arcade, newest first. The site deploys from `main` on ever
 - Neon Mines and Neon Nonogram: keep this device's unfinished board intact when merging a backup instead of splicing fields across devices.
 - PauseController: pause running games when the browser tab or window becomes hidden (`Phaser.Core.Events.HIDDEN`), preserving the clock in Neon Mines and Neon Nonogram.
 
+## 2026-12-05
+
+### Added
+
+- Hub: Share today's results copies a summary of every daily played today, with the arcade link.
+
 ## 2026-12-04
 
 ### Added
