@@ -64,7 +64,6 @@ function card(game: GameEntry, isLastPlayed: boolean): HTMLLIElement {
         <div class="meta">
           ${game.tags.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
           ${best ? `<span class="best">${escapeHtml(best)}</span>` : ''}
-          ${trophies.total ? `<span class="trophies" title="Trophies unlocked">Trophies ${trophies.unlocked}/${trophies.total}</span>` : ''}
           ${dailyDone ? `<span class="daily done" title="Your best in today's daily challenge">Daily ${getDailyBest(game.slug).toLocaleString()}</span>` : ''}
           ${dailyWaiting ? '<span class="daily" title="Today\'s daily challenge is waiting: this card opens on it">Daily: not played</span>' : ''}
           ${isNew(game, getStats(game.slug).plays, new Date().toISOString().slice(0, 10)) ? '<span class="new">New</span>' : ''}
@@ -73,7 +72,11 @@ function card(game: GameEntry, isLastPlayed: boolean): HTMLLIElement {
         ${game.controls ? `<p class="controls">${escapeHtml(game.controls)}</p>` : ''}
       </div>
       <span class="play">Play</span>
-    </a>`;
+    </a>
+    <button class="trophies card-trophies" type="button" data-trophy-game="${escapeHtml(game.slug)}"
+      aria-label="${escapeHtml(game.title)} trophies, ${trophies.unlocked} of ${trophies.total} unlocked">
+      Trophies ${trophies.unlocked}/${trophies.total}
+    </button>`;
   return li;
 }
 

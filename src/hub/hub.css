@@ -236,7 +236,7 @@ main {
   gap: 20px;
 }
 
-.card { --accent: var(--cyan); }
+.card { --accent: var(--cyan); position: relative; }
 
 .card-link {
   position: relative;
@@ -340,6 +340,18 @@ main {
 .best { color: var(--yellow); border-color: color-mix(in srgb, var(--yellow) 40%, transparent); }
 
 .trophies { color: var(--pink); border-color: color-mix(in srgb, var(--pink) 40%, transparent); }
+.card-trophies {
+  position: absolute;
+  bottom: 9px;
+  left: 16px;
+  min-height: 36px;
+  background: var(--bg-2);
+  cursor: pointer;
+}
+
+.card-trophies:hover,
+.card-trophies:focus-visible { border-color: var(--pink); outline: 1px solid var(--pink); }
+
 .new { color: var(--bg); background: var(--yellow); border-color: var(--yellow); font-weight: 600; }
 .recent { color: var(--cyan); border-color: color-mix(in srgb, var(--cyan) 40%, transparent); }
 .daily { color: var(--muted); }
@@ -547,6 +559,18 @@ main {
 .panel-foot .text-button { margin: 0; }
 
 /* ---------------------------------------------------------------- trophies */
+
+.trophy-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-2);
+  padding-top: 8px;
+}
+
+.trophy-jump { margin-bottom: 0; padding-bottom: 8px; }
+.trophy-jump select { min-width: 0; max-width: 72%; }
+
 
 .panel.wide { width: min(760px, calc(100vw - 32px)); }
 
