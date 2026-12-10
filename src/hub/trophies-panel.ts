@@ -61,11 +61,16 @@ export function initTrophiesPanel(): void {
   const list = dialog.querySelector<HTMLDivElement>('#trophy-list')!;
   const summary = dialog.querySelector<HTMLParagraphElement>('#trophy-summary')!;
 
+  const jump = dialog.querySelector<HTMLSelectElement>('#trophy-game')!;
+  const nav = dialog.querySelector<HTMLDivElement>('.trophy-nav')!;
+  const groups = ['arcade', ...Object.keys(gameTitles)];
+  const title = (game: string) => game === 'arcade' ? 'Arcade' : gameTitles[game];
+  jump.replaceChildren(...groups.map((game) => new Option(title(game), game)));
+
   const render = () => {
     const unlocked = TROPHIES.filter((t) => isUnlocked(t.id)).length;
     open.textContent = `Trophies ${unlocked}/${TROPHIES.length}`;
     summary.textContent = `${unlocked} of ${TROPHIES.length} unlocked`;
-    const groups = ['arcade', ...Object.keys(gameTitles)];
     list.innerHTML = groups
       .map((game) => {
         const trophies = TROPHIES.filter((t) => t.game === game);
@@ -108,15 +113,47 @@ export function initTrophiesPanel(): void {
                 .map((e) => `<li><strong>${e.score.toLocaleString()}</strong>${e.at ? ` <span>${new Date(e.at).toLocaleDateString()}</span>` : ''}</li>`)
                 .join('')}</ol>`
             : '';
-        return `<section><h3>${escapeHtml(game === 'arcade' ? 'Arcade' : gameTitles[game])} <small>${statLine}</small></h3>${game === 'arcade' ? arcadeDailyLine() : dailyLine(game)}${table}${grid}</section>`;
+        return `<section id="trophy-game-${escapeHtml(game)}"><h3>${escapeHtml(title(game))} <small>${statLine}</small></h3>${game === 'arcade' ? arcadeDailyLine() : dailyLine(game)}${table}${grid}</section>`;
       })
       .join('');
   };
 
-  open.addEventListener('click', () => {
+  const scrollToGame = (game: string) => {
+    const section = document.getElementById(`trophy-game-${game}`);
+    if (!section) return;
+    dialog.scrollTop += section.getBoundingClientRect().top - nav.getBoundingClientRect().bottom;
+  };
+
+  let restoreFocus = () => {};
+  const openPanel = (button: HTMLButtonElement) => {
+    const game = button.dataset.trophyGame;
+    // The hub redraws its cards on close, so remember how to find the opener after that redraw.
+    const fromCardLink = document.activeElement?.matches('.card-link')
+      && document.activeElement.parentElement === button.parentElement;
+    restoreFocus = () => {
+      const cardButton = game
+        ? document.querySelector<HTMLButtonElement>(`#game-grid button[data-trophy-game="${CSS.escape(game)}"]`)
+        : open;
+      const target = fromCardLink ? cardButton?.parentElement?.querySelector<HTMLElement>('.card-link') : cardButton;
+      (target ?? open).focus({ preventScroll: true });
+    };
     render();
+    jump.value = game ?? 'arcade';
     dialog.showModal();
+    dialog.scrollTop = 0;
+    if (game) {
+      scrollToGame(game);
+      jump.focus({ preventScroll: true });
+    }
+  };
+
+  open.addEventListener('click', () => openPanel(open));
+  document.querySelector('#game-grid')!.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-trophy-game]');
+    if (button) openPanel(button);
   });
+  jump.addEventListener('change', () => scrollToGame(jump.value));
+  dialog.addEventListener('close', () => restoreFocus());
   dialog.querySelector('#close-trophies')!.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) dialog.close();
