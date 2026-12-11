@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { clearRecentUnlocks, drainRecentUnlocks, getHighScore, recordDailyPlay, recordRun, TOP_SIZE, type Trophy } from './achievements';
 import { ArcadeControls } from './controls';
-import { runAssisted } from './frame';
+import { markRunStart, runAssisted } from './frame';
 import { OptionMenu } from './menu';
 import { modeIndex, modeQuery, withoutDay } from './modes';
 import { DAILY_MODE_LABEL, dailyResult, pastDailyLine, playedDaily, takeLinkedDayPlayed } from './rng';
@@ -271,7 +271,7 @@ export function showMatchResult(
     const go = (key: string, data?: object) => {
       if (chosen) return;
       chosen = true;
-      fadeToScene(scene, key, data);
+      fadeToScene(scene, key, data, key === SCENE.game ? markRunStart : undefined);
     };
     new OptionMenu(scene, controls, {
       x: width / 2,
