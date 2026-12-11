@@ -40,9 +40,9 @@ function applyReducedMotion(): void {
  * a scene's update() (and so `frameMs` / `frameSeconds`), timers, tweens, physics, animations and
  * particles. The setting is followed live, so a change from the pause menu or the hub applies at once.
  *
- * It also keeps the "assisted run" mark (shared/frame.ts) honest: a new run can only begin from the
- * menu, the game-over screen or the pause menu's RESTART, so the mark starts afresh while one of the
- * first two is showing, and never part of the way through a run.
+ * Clear the previous run in the menu or on the game-over screen. Explicit RESTART and REMATCH
+ * clear it where they start the next run; rounds and turns within a match keep it. PauseController
+ * marks frames actually played below full speed.
  */
 function applyGameSpeed(game: Phaser.Game): void {
   setGameSpeed(getSettings().gameSpeed);

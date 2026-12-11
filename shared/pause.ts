@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { clearRecentUnlocks } from './achievements';
 import type { ArcadeControls } from './controls';
 import { isTouchDevice } from './device';
-import { markRunStart } from './frame';
+import { markRunStart, notePlayedFrame } from './frame';
 import { type MenuItem, OptionMenu } from './menu';
 import { hasEnded, restartDataFor, SCENE, setRestartData, toArcade } from './scenes';
 import {
@@ -157,6 +157,10 @@ export class PauseController {
     this.updateMuteText();
 
     // In local multiplayer every player can pause or mute.
+    const onPreUpdate = (_time: number, deltaMs: number) => {
+      // Physics and timers run before the update listener can handle a pause key.
+      if (!this.paused && !hasEnded(scene)) notePlayedFrame(deltaMs);
+    };
     const onUpdate = () => {
       if (all.some((c) => c.justPressed('pause'))) this.toggle();
       if (all.some((c) => c.justPressed('mute'))) {
@@ -176,6 +180,7 @@ export class PauseController {
       this.resuming = false;
     };
     // scene.events outlives a scene restart, so every listener added here is removed on shutdown.
+    scene.events.on(Phaser.Scenes.Events.PRE_UPDATE, onPreUpdate);
     scene.events.on(Phaser.Scenes.Events.UPDATE, onUpdate);
     scene.events.on(Phaser.Scenes.Events.POST_UPDATE, onPostUpdate);
     scene.game.events.on(Phaser.Core.Events.BLUR, onBlur);
@@ -183,6 +188,7 @@ export class PauseController {
     window.addEventListener(PAUSE_REQUEST_EVENT, onRequest);
     window.addEventListener('gamepaddisconnected', onPadLost);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      scene.events.off(Phaser.Scenes.Events.PRE_UPDATE, onPreUpdate);
       scene.events.off(Phaser.Scenes.Events.UPDATE, onUpdate);
       scene.events.off(Phaser.Scenes.Events.POST_UPDATE, onPostUpdate);
       scene.game.events.off(Phaser.Core.Events.BLUR, onBlur);
