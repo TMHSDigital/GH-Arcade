@@ -331,7 +331,7 @@ Then open **http://localhost:5173/GH-Arcade/**.
 | `npm run typecheck` | TypeScript check only |
 | `npm run lint` | Lint with ESLint |
 | `npm test` | Run the unit tests (Vitest) |
-| `npm run new-game <slug> ["Title"]` | Scaffold a new game |
+| `npm run new-game -- <slug> ["Title"]` | Scaffold a new game (accepts `--daily`, `--tags a,b`, `--description "..."`) |
 
 > [!TIP]
 > In dev mode the running Phaser game is exposed as `window.game`, so you can inspect scenes from the browser console, for example `game.scene.getScene('Game')`. This is removed from production builds.
@@ -345,24 +345,27 @@ Adding a game takes three steps, and no build config to edit.
 ### 1. Scaffold it
 
 ```bash
-npm run new-game space-dodge "Space Dodge"
+npm run new-game -- space-dodge "Space Dodge" [--daily] [--tags a,b] [--description "..."]
 ```
+
+Pass `--` before flags so npm forwards them: `--daily` wires up Daily mode and adds the `daily` tag, `--tags` sets comma-separated hub filter tags (default `new`), and `--description` sets the card blurb.
 
 This copies `games/_template/` to `games/space-dodge/`. The template is a small, playable Phaser game in the same shape as the shipped games: `config.ts`, a menu scene, a game scene and the shared game-over screen, with keyboard, touch and gamepad controls, pause, high scores and play counts already wired up. The command also adds a card for it to the hub and prints what is left to do by hand (card text, thumbnail, trophies).
 
 ### 2. Describe it
 
-Edit the new entry in [`games/registry.json`](games/registry.json). This is what the hub card shows. The scaffolder fills it with a placeholder description and a `new` tag, which appear on the live hub until you replace them.
+Edit the new entry in [`games/registry.json`](games/registry.json). This is what the hub card shows. The scaffolder fills it with a placeholder description (unless you passed `--description`), a `new` tag (unless you passed `--tags`) and today's `added` date.
 
 ```jsonc
 {
   "slug": "space-dodge",              // folder name and URL: /games/space-dodge/
   "title": "Space Dodge",             // card title
-  "description": "Weave through…",    // card blurb
+  "description": "Weave through...",  // card blurb
   "tags": ["arcade", "shooter"],      // hub filter chips
   "accent": "#a45bff",                // card glow color
   "controls": "Arrows / touch",       // controls hint on the card
-  "thumbnail": "thumbs/space-dodge.jpg" // optional 16:9 screenshot in public/; without it the card shows a big letter
+  "thumbnail": "thumbs/space-dodge.jpg", // optional 16:9 screenshot in public/; without it the card shows a big letter
+  "added": "2026-04-01"               // optional yyyy-mm-dd date (stamped by new-game); marks the game as new for a while until played
 }
 ```
 
@@ -406,6 +409,7 @@ startArcadeGame({ scenes: [MenuScene, GameScene, ArcadeGameOverScene] });
 | [`chrome.ts`](shared/chrome.ts) | The page around the canvas: pause and fullscreen buttons, the loading indicator and the rotate hint. It also keeps the screen on during a run ([`wake-lock.ts`](shared/wake-lock.ts)), which any game with a `PauseController` gets for free. |
 | [`touch.ts`](shared/touch.ts) | `onSwipe()` gestures, plus `VirtualStick` and `VirtualButton`. Games check `isTouchDevice()` before creating the on-screen controls. |
 | [`scenes.ts`](shared/scenes.ts) | `buildMenu()` title screens and the shared `ArcadeGameOverScene` with high-score checks and a share option ([`share.ts`](shared/share.ts)). |
+| [`turns.ts`](shared/turns.ts) | Two-player pass-the-controller `TURNS` mode for solo games: pass `turns: true` to `buildMenu()`, read `turnFrom()` in `init(data)` and show `turnHudLines()` on the HUD; `endRun()` handles the handover and result screen. |
 | [`ui.ts`](shared/ui.ts) | Neon text, the HUD text style, banners, score popups, particle bursts and the shared color palette. `impact()` shakes the screen and rumbles the gamepads of the players it happened to; use it instead of calling the camera shake directly. |
 | [`phaser-config.ts`](shared/phaser-config.ts) | `startArcadeGame()`: fit-to-screen Phaser setup with gamepads enabled, once the pixel font has loaded. |
 | [`storage.ts`](shared/storage.ts) | `loadJSON()` and `saveJSON()`, backed by `localStorage` that never throws. If the browser blocks saved data, every page says so once (`storage-notice.ts`). |
@@ -414,7 +418,7 @@ startArcadeGame({ scenes: [MenuScene, GameScene, ArcadeGameOverScene] });
 | [`settings.ts`](shared/settings.ts) | Player settings (volume, reduced motion, palette, key and gamepad bindings, rumble) that every game reads on start. |
 | [`backup.ts`](shared/backup.ts) | Export, import (replace or merge) and reset of everything saved on the device, used by the hub's settings dialog. |
 | [`rng.ts`](shared/rng.ts) | `createRng(seed)`: repeatable random numbers with `between`, `pick` and `shuffle`, plus what a daily challenge needs: `dailySeed()`, `dailyRng()`, `DAILY_MODES` for the menu (or `DAILY_MODE_LABEL` to add DAILY to a menu that already has modes), per-day best scores with history and a streak, `dailyRunFrom()` and `diceFor()` to seed a scene's random choices, and `dailyResult()` for the game-over line. Give the game the `daily` tag in `registry.json` so the hub shows today's result. |
-| [`frame.ts`](shared/frame.ts) | `frameSeconds(deltaMs)`: a frame's length in seconds, capped so a stalled tab never makes the game jump. Use it for `dt` in every `update()`. |
+| [`frame.ts`](shared/frame.ts) | `frameSeconds(deltaMs)`: a frame's length in seconds, capped so a stalled tab never makes the game jump; use it for `dt` in every `update()`. `clockMs(deltaMs)`: frame length in milliseconds for scored clocks (best times, countdowns), following real time up to 1 second and undoing the game speed assist. |
 | [`pwa.ts`](shared/pwa.ts) | Registers the service worker that makes every page work offline, and announces when the arcade is ready offline or has updated. |
 
 > [!NOTE]
