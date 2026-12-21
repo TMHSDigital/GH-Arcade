@@ -1,7 +1,9 @@
 name: CI
 
-# Checks for pull requests. Deploying stays in deploy.yml, which only runs on main.
+# Checks for pull requests and pushes to main. Deploying stays in deploy.yml, which only runs on main.
 on:
+  push:
+    branches: [main]
   pull_request:
 
 permissions:
