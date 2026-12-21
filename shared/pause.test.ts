@@ -121,12 +121,16 @@ async function setup(opts: PauseOptions = {}, settings: Partial<Settings> = {}, 
     sceneCalls,
     main,
     settingsMenu,
-    /** One scene update with these actions just pressed, then the end of the frame. */
+    /** Model Phaser's order: preupdate, physics/clock listeners, update and custom game logic. */
     frame(...names: string[]) {
       names.forEach((n) => pressed.add(n));
-      events.emit('update');
+      events.emit('preupdate', 0, 16);
+      const physicsCouldStep = !time.paused;
+      events.emit('update', 0, 16);
+      const gameCouldStep = !pause.isPaused;
       pressed.clear();
       events.emit('postupdate');
+      return { physicsCouldStep, gameCouldStep };
     },
     endFrame: () => events.emit('postupdate'),
     blur: () => gameEvents.emit('blur'),
@@ -351,14 +355,40 @@ describe('the pause menu', () => {
     expect(hint().text).not.toBe(ASSIST_HINT);
   });
 
+  it('cycling SPEED while paused and resuming at full speed does not mark the run', async () => {
+    const { pause, main, settingsMenu, choose, frame: tick } = await setup();
+    const frame = await import('./frame');
+    (await import('./settings')).onSettingsChange((s) => frame.setGameSpeed(s.gameSpeed));
+    frame.markRunStart();
+    pause.toggle();
+    choose(main, 'SETTINGS');
+    for (let i = 0; i < 3; i++) {
+      choose(settingsMenu, 'SPEED');
+      tick();
+    }
+    choose(settingsMenu, 'BACK');
+    choose(main, 'RESUME');
+    tick();
+    expect(frame.gameSpeed()).toBe(1);
+    expect(frame.runAssisted()).toBe(false);
+  });
+
   it('a slowed run is an assisted one until RESTART begins a new run at full speed', async () => {
-    const { pause, main, settingsMenu, choose } = await setup();
+    const { pause, main, settingsMenu, choose, frame: tick } = await setup();
     const frame = await import('./frame');
     // The game shell keeps the frame speed in step with the setting; here the test stands in for it.
     (await import('./settings')).onSettingsChange((s) => frame.setGameSpeed(s.gameSpeed));
     frame.markRunStart();
     pause.toggle();
     choose(settingsMenu, 'SPEED');
+    expect(frame.runAssisted()).toBe(false);
+    choose(settingsMenu, 'BACK');
+    expect(tick('pause')).toEqual({ physicsCouldStep: false, gameCouldStep: false });
+    expect(frame.runAssisted()).toBe(false);
+    expect(tick()).toEqual({ physicsCouldStep: true, gameCouldStep: true });
+    expect(frame.runAssisted()).toBe(true);
+
+    pause.toggle();
     choose(settingsMenu, 'SPEED');
     choose(settingsMenu, 'SPEED');
     expect(frame.gameSpeed()).toBe(1);
@@ -367,12 +397,24 @@ describe('the pause menu', () => {
     expect(frame.runAssisted()).toBe(false);
   });
 
+  it('counts an already simulated slow frame when the pause key stops its custom update', async () => {
+    const { frame: tick } = await setup();
+    const frame = await import('./frame');
+    frame.markRunStart();
+    frame.setGameSpeed(0.7);
+
+    expect(tick('pause')).toEqual({ physicsCouldStep: true, gameCouldStep: false });
+    expect(frame.runAssisted()).toBe(true);
+  });
+
   it('RESTART while slowed begins another assisted run', async () => {
-    const { pause, main, choose } = await setup({}, { gameSpeed: 0.7 });
+    const { pause, main, choose, frame: tick } = await setup({}, { gameSpeed: 0.7 });
     const frame = await import('./frame');
     frame.setGameSpeed(0.7);
     pause.toggle();
     choose(main, 'RESTART');
+    expect(frame.runAssisted()).toBe(false);
+    tick();
     expect(frame.runAssisted()).toBe(true);
   });
 

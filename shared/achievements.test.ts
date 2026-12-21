@@ -543,6 +543,7 @@ describe('speed assist', () => {
     const frame = await import('./frame');
     frame.setGameSpeed(0.7);
     frame.markRunStart();
+    frame.notePlayedFrame(16);
     expect(a.unlock('snake.bonus')).toBe(false);
     expect(a.isUnlocked('snake.bonus')).toBe(false);
     expect(a.addCounter('arcade.plays')).toBe(0);

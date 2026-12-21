@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import type { Trophy } from './achievements';
+import type { MenuItem } from './menu';
 import { installMemoryStorage, installWindow } from './test-utils';
 
 // scenes.ts only needs the shutdown event name and a Scene base class from Phaser at load time.
@@ -10,7 +11,14 @@ vi.mock('phaser', () => {
 });
 // The modules that draw or read input are not part of the run lifecycle under test.
 vi.mock('./controls', () => ({ ArcadeControls: class {} }));
-vi.mock('./menu', () => ({ OptionMenu: class {} }));
+const matchMenu = vi.hoisted(() => ({ items: [] as MenuItem[] }));
+vi.mock('./menu', () => ({
+  OptionMenu: class {
+    constructor(_scene: unknown, _controls: unknown, opts: { items: MenuItem[] }) {
+      matchMenu.items = opts.items;
+    }
+  },
+}));
 vi.mock('./sfx', () => ({ tone: () => undefined, playNotes: () => undefined, SUCCESS_NOTES: [] }));
 vi.mock('./toast', () => ({ showToast: () => undefined }));
 vi.mock('./touch', () => ({ isTouchDevice: () => false }));
@@ -21,7 +29,10 @@ vi.mock('./ui', () => {
   return {
     NEON: {},
     blinkingPrompt: drawn,
-    fadeToScene: (_scene: unknown, key: string, data: unknown) => void ui.fades.push([key, data]),
+    fadeToScene: (_scene: unknown, key: string, data: unknown, beforeStart?: () => void) => {
+      beforeStart?.();
+      ui.fades.push([key, data]);
+    },
     neonText: (_scene: unknown, _x: number, _y: number, text: string) => {
       ui.texts.push(text);
       return drawn();
@@ -223,6 +234,23 @@ describe('endRun in the TURNS mode', () => {
     expect(keys.filter((key) => key.includes('daily'))).toEqual([]);
   });
 
+  it('keeps a slowed first turn marked through the second turn of the same match', async () => {
+    clearUi();
+    const { endRun } = await fresh();
+    const frame = await import('./frame');
+    const { getStats } = await import('./achievements');
+    const { secondTurnData, TURNS_START } = await import('./turns');
+    frame.setGameSpeed(0.85);
+    frame.notePlayedFrame(16);
+    frame.setGameSpeed(1);
+
+    endRun(fakeScene(TURNS_START).scene, { gameId: 'stack', score: 1200 });
+    ui.onStart.forEach((start) => start());
+    expect(frame.runAssisted()).toBe(true);
+    endRun(fakeScene(secondTurnData(TURNS_START, 1200)).scene, { gameId: 'stack', score: 900 });
+    expect(getStats('stack').plays).toBe(0);
+  });
+
   it('leaves a normal run to the game-over screen', async () => {
     clearUi();
     const { endRun, SCENE } = await fresh();
@@ -245,11 +273,35 @@ describe('trophyLine', () => {
 });
 
 describe('speed assist', () => {
+  it('records a full-speed REMATCH after a slowed match', async () => {
+    const { showMatchResult } = await fresh();
+    const frame = await import('./frame');
+    const { getStats } = await import('./achievements');
+    const { scene } = fakeScene();
+    const finish = () => showMatchResult(scene, [], {
+      gameId: 'pong', title: 'PLAYER 1 WINS!', color: 0, tally: '7 - 0', rematchData: { players: 2 },
+    });
+
+    frame.setGameSpeed(0.7);
+    frame.markRunStart();
+    frame.notePlayedFrame(16);
+    frame.setGameSpeed(1);
+    finish();
+    expect(getStats('pong').plays).toBe(0);
+
+    const rematch = matchMenu.items.find((item) => item.label === 'REMATCH');
+    expect(rematch).toBeDefined();
+    rematch!.onSelect();
+    finish();
+    expect(getStats('pong').plays).toBe(1);
+  });
+
   it('records nothing for a slowed run', async () => {
     const scenes = await fresh();
     const frame = await import('./frame');
     frame.setGameSpeed(0.7);
     frame.markRunStart();
+    frame.notePlayedFrame(16);
     expect(scenes.finishRun('snake', 100)).toEqual({ isRecord: false, rank: 0, earned: [] });
     // The game-over screen gets the mark from endRun, and keeps the run off the day's result too.
     expect(scenes.recordGameOver({ gameId: 'snake', score: 100, daily: '2026-12-04', assisted: true })).toEqual({ isRecord: false, rank: 0, earned: [], detail: scenes.ASSIST_LINE });

@@ -33,7 +33,6 @@ let assisted = false;
 /** Sets the game speed. Anything that is not a share of full speed (above 1, zero or less, not a number) counts as full speed. */
 export function setGameSpeed(next: number): void {
   speed = next > 0 && next < 1 ? next : 1;
-  if (speed < 1) assisted = true;
 }
 
 export function gameSpeed(): number {
@@ -48,9 +47,14 @@ export function simDelta(deltaMs: number): number {
   return deltaMs * speed;
 }
 
-/** Starts watching a new run: it counts as assisted from here on if the game is slowed now or is slowed before it ends. */
+/** Marks a positive gameplay frame, not a speed setting selected while the run is paused. */
+export function notePlayedFrame(deltaMs: number): void {
+  if (deltaMs > 0 && speed < 1) assisted = true;
+}
+
+/** Starts watching a new run; any slowed frame played from here on marks it assisted. */
 export function markRunStart(): void {
-  assisted = speed < 1;
+  assisted = false;
 }
 
 /**
