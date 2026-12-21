@@ -145,11 +145,21 @@ function cycleFilter(dir: number): void {
   buttons[(current + dir + buttons.length) % buttons.length].click();
 }
 
+function openFocusedTrophies(): void {
+  const button = document.activeElement?.closest('.card')?.querySelector<HTMLButtonElement>('.card-trophies');
+  (button ?? document.querySelector<HTMLButtonElement>('#open-trophies'))?.click();
+}
+
 export function initHubNavigation(): void {
   document.addEventListener('keydown', (e) => {
     if (openDialog() || e.altKey || e.ctrlKey || e.metaKey) return;
     const target = e.target as HTMLElement;
     if (target.closest('input, textarea, select')) return;
+    if (e.key.toLowerCase() === 'y' && target.closest('.card')) {
+      e.preventDefault();
+      openFocusedTrophies();
+      return;
+    }
     const moves: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     const move = moves[e.key];
     if (move && moveFocus(...move)) e.preventDefault();
@@ -219,7 +229,7 @@ export function initHubNavigation(): void {
         }
         if (pressed('lb')) cycleFilter(-1);
         if (pressed('rb')) cycleFilter(1);
-        if (pressed('y')) document.querySelector<HTMLButtonElement>('#open-trophies')?.click();
+        if (pressed('y')) openFocusedTrophies();
         if (pressed('start')) document.querySelector<HTMLButtonElement>('#open-settings')?.click();
       }
       // Directions move between cards, or between the controls of an open panel.
