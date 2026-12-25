@@ -53,6 +53,7 @@ import { trophiesFor } from '../../../shared/achievements';
 import { ArcadeControls } from '../../../shared/controls';
 import { frameSeconds } from '../../../shared/frame';
 import { PauseController } from '../../../shared/pause';
+import { phonePage, phoneResults } from '../../../shared/phone-menu';
 import { dailyOutcome, type DailyRun, dailyRunFrom, diceFor } from '../../../shared/rng';
 import { endRun, SCENE } from '../../../shared/scenes';
 import { noise, playNotes, SUCCESS_NOTES, tone } from '../../../shared/sfx';
@@ -174,10 +175,15 @@ export class GameScene extends Phaser.Scene {
 
     const seats: (1 | 2)[] = this.coop ? [1, 2] : [1];
     this.ships = seats.map((id) => this.makeShip(id));
+    const humans = this.ships.map((s) => s.controls);
     this.pause = new PauseController(
       this,
-      this.ships.map((s) => s.controls),
-      { canPause: () => !this.over, restartData: { players: this.coop ? 2 : 1, daily: this.daily !== null } },
+      humans,
+      {
+        canPause: () => !this.over,
+        restartData: { players: this.coop ? 2 : 1, daily: this.daily !== null },
+        page: phonePage(this, humans, GAME_ID, { move: 'stick', moves: 'MOVE', action: 'FIRE' }),
+      },
     );
 
     if (!this.coop) this.bindTouch();
@@ -531,7 +537,7 @@ export class GameScene extends Phaser.Scene {
     this.over = true;
     // A shot still in flight would score after the total has been handed over.
     for (const ship of this.ships) ship.shot = null;
-    endRun(this, { gameId: GAME_ID, score: this.score, detail, ...dailyOutcome(this.daily) }, 1800);
+    endRun(this, { gameId: GAME_ID, menuControls: phoneResults, score: this.score, detail, ...dailyOutcome(this.daily) }, 1800);
   }
 
   private addScore(points: number): void {

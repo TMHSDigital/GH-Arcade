@@ -19,6 +19,7 @@ import { getHighScore, trophiesFor } from '../../../shared/achievements';
 import { ArcadeControls } from '../../../shared/controls';
 import { frameMs } from '../../../shared/frame';
 import { PauseController } from '../../../shared/pause';
+import { phoneChooses, phonePage, phoneResults } from '../../../shared/phone-menu';
 import { dailyOutcome, type DailyRun, dailyRunFrom, type Rng } from '../../../shared/rng';
 import { endRun, SCENE, showMatchResult } from '../../../shared/scenes';
 import { noise, playNotes, tone } from '../../../shared/sfx';
@@ -162,11 +163,16 @@ export class GameScene extends Phaser.Scene {
     }
     this.food = this.randomFreeCell(true);
 
+    const humans = this.players.map((p) => p.controls);
     this.pause = new PauseController(
       this,
-      this.players.map((p) => p.controls),
+      humans,
       // Restart begins a fresh match rather than replaying the current round.
-      { canPause: () => !this.over, restartData: { players: this.versus ? 2 : 1, daily: this.daily !== null } },
+      {
+        canPause: () => !this.over,
+        restartData: { players: this.versus ? 2 : 1, daily: this.daily !== null },
+        page: phonePage(this, humans, GAME_ID, { move: 'dpad', moves: 'STEER' }),
+      },
     );
     this.createHud();
 
@@ -365,7 +371,7 @@ export class GameScene extends Phaser.Scene {
       this.over = true;
       this.bonus = null;
       const p = this.players[0];
-      endRun(this, { gameId: GAME_ID, score: this.score, detail: `LENGTH ${p.segments.length}`, ...dailyOutcome(this.daily) }, dissolveMs + 700);
+      endRun(this, { gameId: GAME_ID, menuControls: phoneResults, score: this.score, detail: `LENGTH ${p.segments.length}`, ...dailyOutcome(this.daily) }, dissolveMs + 700);
       return;
     }
 
@@ -397,6 +403,7 @@ export class GameScene extends Phaser.Scene {
 
   private matchOver(winner: Player): void {
     const controls = this.players.map((p) => p.controls);
+    phoneChooses(GAME_ID);
     showMatchResult(this, controls, {
       gameId: GAME_ID,
       title: `PLAYER ${winner.id} WINS!`,

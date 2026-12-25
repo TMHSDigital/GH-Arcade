@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import type { ArcadeControls } from './controls';
 import type { MenuItem } from './menu';
-import type { PauseOptions } from './pause';
+import type { PauseOptions, PausePage } from './pause';
 import type { Settings } from './settings';
 import { FakeEmitter, FakeGameObject, installMemoryStorage } from './test-utils';
 
@@ -427,6 +427,34 @@ describe('the pause menu', () => {
     choose(main, 'SETTINGS');
     frame('mute');
     expect(sfx.isMuted()).toBe(false);
+  });
+
+  it('shows a page the game adds, from its option or when the page asks for it', async () => {
+    const show = vi.fn();
+    let ask!: Parameters<PausePage['create']>[1];
+    const page: PausePage = { label: 'PHONE FOR P2', create: (_controls, api) => ((ask = api), { objects: [], show }) };
+    let canPause = true;
+    const { pause, main, choose, frame } = await setup({ page, canPause: () => canPause });
+    expect(main.labels).toEqual(['RESUME', 'RESTART', 'PHONE FOR P2', 'SETTINGS', 'MAIN MENU', 'ARCADE']);
+    pause.toggle();
+    expect(show).toHaveBeenLastCalledWith(false);
+    choose(main, 'PHONE FOR P2');
+    expect(show).toHaveBeenLastCalledWith(true);
+    expect(main.visible).toBe(false);
+    ask.back();
+    expect(show).toHaveBeenLastCalledWith(false);
+    expect(main).toMatchObject({ enabled: true, visible: true });
+    ask.resume();
+    frame();
+    expect(pause.isPaused).toBe(false);
+
+    canPause = false;
+    expect(ask.open()).toBe(false);
+    expect(show).toHaveBeenLastCalledWith(false);
+    canPause = true;
+    expect(ask.open()).toBe(true);
+    expect(pause.isPaused).toBe(true);
+    expect(show).toHaveBeenLastCalledWith(true);
   });
 });
 

@@ -2,6 +2,8 @@
 
 GH Arcade is a static site: a hub page and a set of browser games served from GitHub Pages. There is no server, no accounts and no data collection. Scores, trophies and settings stay in the browser's `localStorage`.
 
+One optional feature would reach outside: pairing a friend's phone as player 2. It is off, as `PHONE_HOST` in [`shared/phone-host.ts`](shared/phone-host.ts) is `null`. Turned on, it adds one page, `phone.html`, which runs the pairing service's code, as the service serves it on the day, in a sandboxed frame with no origin, and only after a player chooses CONNECT. That page's policy lets in the service alone, but a policy cannot limit where WebRTC, the direct link to the phone, connects. The policy of every other page stays as it is.
+
 ## Supported versions
 
 Only the latest commit on `main`, which is what is deployed, is supported.

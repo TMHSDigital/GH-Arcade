@@ -65,6 +65,8 @@ export class ArcadeControls<Extra extends string = never> {
   /** The pad found for this frame, and whether it has been looked up yet (see `pad`). */
   private framePad: Phaser.Input.Gamepad.Gamepad | undefined;
   private padKnown = false;
+  /** Set to pass this seat's rumbles on to something that is not a gamepad, such as a friend's phone. */
+  onRumble?: (strength: number, ms: number) => void;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -151,6 +153,7 @@ export class ArcadeControls<Extra extends string = never> {
   rumble(strength: number, ms: number): void {
     if (!getSettings().rumble) return;
     playRumble(this.pad?.pad?.vibrationActuator, strength, ms);
+    this.onRumble?.(strength, ms);
   }
 
   /** Adds an extra source (e.g. an on-screen button) that holds a binding down. */

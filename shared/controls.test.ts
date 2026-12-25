@@ -182,6 +182,15 @@ describe('gamepad buttons', () => {
     off.controls.rumble(0.5, 100);
     expect(playOff).not.toHaveBeenCalled();
   });
+
+  it('passes rumbles on to what stands in for a gamepad, with the same setting', async () => {
+    for (const rumble of [true, false]) {
+      const { controls } = await setup({ rumble });
+      controls.onRumble = vi.fn();
+      controls.rumble(0.5, 100);
+      expect(controls.onRumble).toHaveBeenCalledTimes(rumble ? 1 : 0);
+    }
+  });
 });
 
 describe('key presses', () => {
