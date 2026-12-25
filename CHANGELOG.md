@@ -2,6 +2,12 @@
 
 Notable changes to GH Arcade, newest first. The site deploys from `main` on every push, so there are no version numbers; entries are grouped by date. The [roadmap](README.md#roadmap) lists what is planned.
 
+## 2026-12-24
+
+### Added
+
+- Drift Rig: a mining rig with real momentum in an asteroid field. Match speed with a rock to drill it, collect the ore, fit upgrades and hold off a growing swarm. It moved here from its own repository and gained touch and gamepad controls, a pause menu, sound, best scores and four trophies. It is the first game here that runs on three.js instead of Phaser.
+
 ## 2026-12-20
 
 ### Added

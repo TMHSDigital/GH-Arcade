@@ -10,7 +10,7 @@
 [![Play now](https://img.shields.io/badge/PLAY%20NOW-tmhsdigital.github.io%2FGH--Arcade-ff2e97?style=for-the-badge&labelColor=05050d)](https://tmhsdigital.github.io/GH-Arcade/)
 
 [![Deploy](https://img.shields.io/github/actions/workflow/status/TMHSDigital/GH-Arcade/deploy.yml?branch=main&style=flat-square&label=deploy&labelColor=05050d)](https://github.com/TMHSDigital/GH-Arcade/actions/workflows/deploy.yml)
-[![Games](https://img.shields.io/badge/games-23-00f0ff?style=flat-square&labelColor=05050d)](#games)
+[![Games](https://img.shields.io/badge/games-24-00f0ff?style=flat-square&labelColor=05050d)](#games)
 [![PWA](https://img.shields.io/badge/PWA-offline%20ready-3dff8a?style=flat-square&labelColor=05050d)](#features)
 [![Phaser](https://img.shields.io/badge/Phaser-4.2-a45bff?style=flat-square&labelColor=05050d)](https://phaser.io)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?style=flat-square&logo=typescript&logoColor=white&labelColor=05050d)](https://www.typescriptlang.org)
@@ -35,7 +35,7 @@ No accounts. No ads. Keyboard, touch or gamepad, solo or with a friend. Install 
 
 ## Games
 
-<p align="center"><b>23 games</b> · <b>17</b> with a daily challenge · <b>7</b> with modes for two or more players · <b>98</b> trophies to earn</p>
+<p align="center"><b>24 games</b> · <b>17</b> with a daily challenge · <b>7</b> with modes for two or more players · <b>102</b> trophies to earn</p>
 
 ### Neon Breakout
 
@@ -205,7 +205,13 @@ The classic brick-breaker, rebuilt with a synthwave glow. Five hand-built levels
     </td>
   </tr>
   <tr>
-    <td width="100%" valign="middle" align="center" colspan="2">
+    <td width="50%" valign="top">
+      <a href="https://tmhsdigital.github.io/GH-Arcade/games/drift/"><img src="public/thumbs/drift.jpg" alt="Drift Rig screenshot: a mining rig drilling an asteroid while wrecks close in" width="100%" /></a>
+      <h3><a href="https://tmhsdigital.github.io/GH-Arcade/games/drift/">Drift Rig</a></h3>
+      <sub>ACTION · SHOOTER · 3D</sub>
+      <p>Fly a mining rig that never quite stops. Match speed with an asteroid to drill it, spend the ore on upgrades, and hold off a growing swarm.</p>
+    </td>
+    <td width="50%" valign="middle" align="center">
       <h3>Your game here</h3>
       <p>One command scaffolds a new cabinet with controls, pause, high scores and a hub card already wired up.<br /><a href="#make-your-own-game">Make your own game</a></p>
     </td>
@@ -244,6 +250,7 @@ Every game also supports <kbd>P</kbd> / <kbd>Esc</kbd> / <kbd>Start</kbd> to pau
 | **Sky Guard** | Arrows move the reticle, <kbd>Space</kbd> fire (or aim and click with the mouse) | Stick or d-pad aim, <kbd>A</kbd> fire | Tap where you want the shot |
 | **Neon Nonogram** | Arrows move the cursor, <kbd>Space</kbd> fill, <kbd>F</kbd> / <kbd>Shift</kbd> / <kbd>X</kbd> mark, <kbd>T</kbd> switch tool (or drag, right-drag to mark) | D-pad or stick cursor, <kbd>A</kbd> fill, <kbd>Y</kbd> / <kbd>B</kbd> mark, <kbd>X</kbd> switch tool | Drag to paint, TOOL button to switch between fill and mark |
 | **Neon Glide** | Hold <kbd>Space</kbd> / <kbd>↑</kbd> to thrust | Hold <kbd>A</kbd> or push up | Hold the screen |
+| **Drift Rig** | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrows thrust, mouse aims and fires (or hold <kbd>Shift</kbd> to fire at the nearest enemy), <kbd>Space</kbd> brake, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> pick an upgrade | Left stick thrust, right stick aim and fire, <kbd>A</kbd> brake | Drag on the left to thrust, on the right to aim and fire, BRAKE button |
 
 </details>
 
@@ -277,6 +284,7 @@ Every game also supports <kbd>P</kbd> / <kbd>Esc</kbd> / <kbd>Start</kbd> to pau
 | **Sky Guard** | Meteors 25, splitters 40, darts 60, carriers 150, multiplied by the blast chain up to ×8. Clearing a wave adds 100 per standing dome and 2 per point of charge left. |
 | **Neon Nonogram** | A solved puzzle scores its size's base points plus a bonus for every second under par. |
 | **Neon Glide** | 1 point per metre plus 10 per orb × the multiplier, which grows every five orbs in a row (max ×8) and resets on a miss. |
+| **Drift Rig** | 1 point per piece of ore. Broken rocks and destroyed enemies pay ore, tougher enemies more. |
 
 **Breakout power-ups:** green **W** widens the paddle for 12 seconds, purple **M** splits the ball into three, yellow **S** slows the ball to 70% for 8 seconds, and the rare pink **+** is an extra life.
 
@@ -299,10 +307,10 @@ Every game also supports <kbd>P</kbd> / <kbd>Esc</kbd> / <kbd>Start</kbd> to pau
 | **Keyboard, touch or gamepad** | Every game supports all three. Plug in a controller and it just works, including pause on <kbd>Start</kbd>. If a controller disconnects mid-run, the game pauses. |
 | **Two-player** | Neon Snake and Neon Pong have versus modes and Star Siege has co-op, on one keyboard or two gamepads. Neon Tanks and Neon Four are hot-seat duels, taking turns on one device, Neon Golf has hot-seat stroke play for 2 to 4 players, and Neon Stack a TURNS mode where two players take a run each. |
 | **Daily challenges** | Seventeen games have a Daily mode: the same run for everyone on a given UTC date, with its own best score and a streak. The hub counts down to the next one (midnight UTC), a card whose daily is still waiting opens straight on DAILY, and a shared result links back to it (`games/<slug>/?mode=daily`). <details><summary>What each daily shares</summary>Stack, Hop and Runner are seeded from the date. Snake shares its food and bonus stars, so runs match as long as players steer the same way. Astro Blaster and Star Siege share the rocks, saucer, alien fire and mothership. Lander shares its terrain, pads and wind; Mines and Match their boards; Bubbles its starting field, new rows and the bubbles it deals. Circuit shares its boards, Echo its pattern, Sky Guard its waves, Nonogram its puzzle and Glide its cavern.</details> |
-| **Pause menu and game over** | Every game pauses into a menu: resume, restart, settings (volume, sound, motion, colors and gamepad rumble), main menu or back to the arcade. Game over shows the trophies you just earned, with Play again, Menu and Arcade options. |
+| **Pause menu and game over** | Every game pauses into a menu: resume, restart, settings (volume, sound, motion, colors and gamepad rumble), main menu or back to the arcade. Game over shows the trophies you just earned, with Play again, Menu and Arcade options. Drift Rig has shorter versions of both. |
 | **Page controls** | On-screen pause and fullscreen buttons, a loading indicator, and a hint to rotate your phone for games that play best in landscape. The screen stays on during a run, even when you play with a gamepad, and may sleep again once you pause or the run ends. |
 | **Couch-friendly hub** | Browse the cabinets with the arrow keys or a gamepad: <kbd>A</kbd> opens a game, <kbd>LB</kbd> <kbd>RB</kbd> switch filters, <kbd>Y</kbd> shows trophies and <kbd>Start</kbd> opens settings. Panels work the same way, and <kbd>B</kbd> closes them. |
-| **Trophies and stats** | 98 trophies across the arcade, with plays and best scores per game in the Trophies panel. Saved on your device, no sign-up. |
+| **Trophies and stats** | 102 trophies across the arcade, with plays and best scores per game in the Trophies panel. Saved on your device, no sign-up. |
 | **Settings and accessibility** | Volume, reduced motion (no shake or flashes), a colorblind-friendly palette, rebindable keys and gamepad buttons, gamepad rumble on impacts (can be turned off), and touch options: button size, a left-handed layout and vibration. |
 | **Zero-asset audio** | Sound effects are synthesized live with the Web Audio API, so there are no audio files to download. |
 | **Fast loads** | Each game is its own page and bundle. Phaser is split into one shared file that your browser caches across games. |
@@ -422,7 +430,7 @@ startArcadeGame({ scenes: [MenuScene, GameScene, ArcadeGameOverScene] });
 | [`pwa.ts`](shared/pwa.ts) | Registers the service worker that makes every page work offline, and announces when the arcade is ready offline or has updated. |
 
 > [!NOTE]
-> Phaser is the engine the scaffold, the shared toolkit and the tests are built around. The build itself only needs an `index.html` with a script, but the tests expect the scaffold's shape: a `<div id="game">` and `./main.ts` in `index.html`, and a `scenes/MenuScene.ts`. A game on another engine would have to keep those files or change the tests with it.
+> Phaser is the engine the scaffold, the shared toolkit and the tests are built around. A game on another engine needs an `index.html` with a `<div id="game">` and `./main.ts`, and the shared modules that do not import Phaser (settings, sound, trophies, saves, the loader). [`games/drift`](games/drift), built on three.js, is an example.
 
 <a id="how-it-works"></a>
 
@@ -468,7 +476,8 @@ GH-Arcade/
 │   ├── echo/               # Neon Echo (pattern, judging and timing in their own modules)
 │   ├── guard/              # Sky Guard (waves in waves.ts, blasts and hits in combat.ts)
 │   ├── nonogram/           # Neon Nonogram (puzzle generator and line solver)
-│   └── glide/              # Neon Glide (the cavern in cave.ts)
+│   ├── glide/              # Neon Glide (the cavern in cave.ts)
+│   └── drift/              # Drift Rig (three.js; the simulation in sim/, drawing in render/)
 ├── shared/                 # Toolkit shared by all games (controls, pause, touch, scenes, ui, ...)
 ├── public/                 # Favicon, app icons, hub thumbnails and the share image, copied as-is
 ├── build/                  # Shared page head tags (titles, link previews, CSP) and game-page HTML
@@ -477,7 +486,7 @@ GH-Arcade/
 └── .github/workflows/      # Pull-request checks, build and deploy to GitHub Pages
 ```
 
-Each game folder has the same shape: `index.html`, `main.ts` (boots Phaser), `config.ts` (tuning constants), `trophies.ts` and `scenes/` (menu and game). The `index.html` files hold only the canvas container and the script tag; [`build/game-pages.ts`](build/game-pages.ts) adds the shared head tags, the title from the registry, the back link and the loader to every game page.
+Each Phaser game folder has the same shape: `index.html`, `main.ts` (boots Phaser), `config.ts` (tuning constants), `trophies.ts` and `scenes/` (menu and game). The `index.html` files hold only the canvas container and the script tag; [`build/game-pages.ts`](build/game-pages.ts) adds the shared head tags, the title from the registry, the back link and the loader to every game page.
 
 </details>
 
@@ -487,7 +496,7 @@ Each game folder has the same shape: `index.html`, `main.ts` (boots Phaser), `co
 <br />
 
 - **Vite multi-page build, not a single-page app.** Each game is an independent page, so one game can't break another, and each one loads only its own code.
-- **Shared Phaser chunk.** Phaser is about 340 KB gzipped. It's split into its own file so it downloads once and is cached for every game.
+- **Shared Phaser chunk.** Phaser is about 340 KB gzipped. It's split into its own file so it downloads once and is cached for every game. three.js, which only Drift Rig uses, is a separate file of about 135 KB gzipped.
 - **Procedural art and audio.** Games draw their graphics in code and synthesize their sounds, so each game adds only a few KB on top of Phaser.
 - **One input layer.** Games ask `ArcadeControls` about actions ("left", "action") instead of keys, so keyboard, gamepad and touch all work without per-game plumbing.
 - **Rules separate from rendering where it pays off.** Neon Stack's rules are pure functions in `logic.ts`, which keeps rotation, wall kicks and line clears easy to test. Snake, Maze, Runner, Hop and Pong keep theirs in Phaser-free modules too (`logic.ts`, `chase.ts`, `rules.ts`), and so does every newer game: Lander's physics, the Mines board, Golf's ball and holes, the Crates rules, the Match board, the Bubbles hex grid the Tanks terrain, shells and CPU, and the rules of the six newest games (Circuit, Four, Echo, Sky Guard, Nonogram, Glide) are all tested without Phaser.
@@ -502,7 +511,7 @@ Each game folder has the same shape: `index.html`, `main.ts` (boots Phaser), `co
 **Shipped**
 
 - [x] Arcade hub with tag filters, thumbnails and saved high scores
-- [x] [Twenty-three games](#games), from Neon Breakout to Neon Glide
+- [x] [Twenty-four games](#games), from Neon Breakout to Drift Rig
 - [x] Gamepad support in every game
 - [x] Installable PWA with offline play
 - [x] Settings screen: volume, colorblind-friendly palette and reduced motion

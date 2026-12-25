@@ -189,7 +189,7 @@ describe('game index.html files', () => {
 
   it.each(pages)('%s keeps only its own markup, leaving the shared tags to the plugin', (name) => {
     const html = readFileSync(resolve(gamesDir, name, 'index.html'), 'utf8');
-    expect(html).toContain('<div id="game"></div>');
+    expect(html).toContain('<div id="game">');
     expect(html).toContain('<script type="module" src="./main.ts"></script>');
     for (const shared of ['<title', 'rel="icon"', 'fonts.googleapis.com', 'name="viewport"', 'game-loading', 'back-to-arcade']) {
       expect(html, `${name} repeats ${shared}`).not.toContain(shared);
