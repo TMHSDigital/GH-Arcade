@@ -94,6 +94,20 @@ describe('connecting', () => {
 });
 
 describe('playing', () => {
+  it('waits for release after a layout change, even if the old input repeats', () => {
+    const { link, connect } = setup();
+    link.show({ kind: 'menu' });
+    const held = playing({ x: 1, buttons: bits(PAD.a) });
+    const page = connect(INVITE, held);
+    link.show({ kind: 'game' });
+    page.say(held);
+    expect(link.isDown('action')).toBe(false);
+    expect(link.stick.x).toBe(0);
+    page.say(playing());
+    page.say(held);
+    expect(link.isDown('action')).toBe(true);
+  });
+
   it('holds several actions at once, beside the stick', () => {
     const { link, connect } = setup();
     connect(INVITE, playing({ x: -0.5, buttons: bits(PAD.a, PAD.up) }));
@@ -133,6 +147,14 @@ describe('playing', () => {
     expect(link).toMatchObject({ state: 'playing', lost: false });
   });
 
+  it('closes a vacated room without losing a pending pause', () => {
+    const { link, connect } = setup();
+    const page = connect(INVITE, playing(), { online: true, phone: null });
+    link.endFrame();
+    expect(page.closed).toBe(true);
+    expect(link).toMatchObject({ state: 'off', lost: true, code: '', qr: '' });
+  });
+
   it('lets go when the page goes quiet, and gives it up after ten seconds', () => {
     const { link, connect } = setup();
     const page = connect(INVITE, playing({ x: 1, buttons: bits(PAD.a) }));
@@ -141,6 +163,7 @@ describe('playing', () => {
     vi.advanceTimersByTime(250);
     expect(link.stick.x).toBe(0);
     expect(link.isDown('action')).toBe(false);
+    expect(link).toMatchObject({ state: 'away', lost: true });
     vi.advanceTimersByTime(9_000);
     expect(link).toMatchObject({ state: 'failed', problem: 'unreachable', lost: true });
     expect(page.closed).toBe(true);

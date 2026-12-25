@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import type { ArcadeControls } from './controls';
-import type { MenuItem } from './menu';
+import type { MenuItem, OptionMenu } from './menu';
 import type { PhonePad } from './phone-menu';
 import { FakeEmitter, FakeGameObject } from './test-utils';
 
@@ -12,12 +12,14 @@ vi.mock('./ui', async () => {
   return { hex: () => '#ff2e97', MUTED_COLOR: '', NEON: {}, neonText: (_scene: unknown, x: number, y: number) => new Fake(x, y) };
 });
 // A menu that draws nothing, so a test can read its labels and pick an option.
+const picker = { items: [] as MenuItem[] };
 const menu = { labels: ['', ''], items: [] as MenuItem[] };
 vi.mock('./menu', () => ({
   OptionMenu: class {
     objects = [];
     constructor(_scene: unknown, _controls: unknown, opts: { items: MenuItem[] }) {
-      menu.items = opts.items;
+      if (opts.items.length === 3) picker.items = opts.items;
+      else menu.items = opts.items;
     }
     setVisible(): void {}
     setEnabled(): void {}
@@ -43,7 +45,8 @@ afterEach(() => void vi.unstubAllGlobals());
 async function setup(host: string | null = 'https://controller.plus') {
   vi.resetModules();
   vi.doMock('./phone-host', () => ({ PHONE_HOST: host }));
-  const { phone } = await import('./phone-link');
+  const { phones: [one, phone] } = await import('./phone-link');
+  vi.spyOn(one, 'show').mockReturnValue(undefined);
   const calls = {
     show: vi.spyOn(phone, 'show').mockReturnValue(undefined),
     connect: vi.spyOn(phone, 'connect').mockReturnValue(undefined),
@@ -57,34 +60,95 @@ async function setup(host: string | null = 'https://controller.plus') {
     time,
     scale: { gameSize: { width: 800, height: 600 } },
     textures: { exists: () => true },
-    add: { text: () => (texts.push(new FakeGameObject()), texts.at(-1)), image: () => new FakeGameObject() },
+    add: {
+      text: () => (texts.push(new FakeGameObject()), texts.at(-1)),
+      image: () => new FakeGameObject(),
+      rectangle: () => new FakeGameObject(),
+      container: () => Object.assign(new FakeGameObject(), { add: vi.fn() }),
+    },
   } as unknown as Phaser.Scene;
+  const first = { addVirtual: vi.fn(), setStick: vi.fn() };
   const controls = { addVirtual: vi.fn(), setStick: vi.fn() };
   const pause = { open: vi.fn(() => true), back: vi.fn(), resume: vi.fn() };
   const module = await import('./phone-menu');
-  const page = (seat: object | undefined, pad = PONG) => module.phonePage(scene, seat as ArcadeControls | undefined, 'pong', pad);
-  return { ...module, phone, calls, events, time, texts, controls, pause, page };
+  const page = (seat: object | undefined, pad = PONG) => module.phonePage(scene, (seat ? [first, seat] : [first]) as ArcadeControls[], 'pong', pad);
+  return { ...module, scene, one, first, phone, calls, events, time, texts, controls, pause, page };
 }
+
+describe('phoneLobby', () => {
+  it('opens from the title and keeps P2 until the player explicitly ends it', async () => {
+    const { scene, phoneLobby, controls, calls, one, phone, events } = await setup();
+    const modes = { setEnabled: vi.fn() };
+    const down = vi.fn(() => true);
+    vi.spyOn(one, 'end').mockReturnValue(undefined);
+    const ready = phoneLobby(scene, 'pong', { ...controls, justPressed: down } as unknown as ArcadeControls, modes as unknown as OptionMenu)!;
+    expect(calls.end).toHaveBeenCalledOnce();
+    expect(calls.connect).not.toHaveBeenCalled();
+    expect(controls.addVirtual).toHaveBeenCalledTimes(12);
+    events.emit('update');
+    expect(modes.setEnabled).toHaveBeenLastCalledWith(false);
+    picker.items[2].onSelect();
+    expect(modes.setEnabled).toHaveBeenLastCalledWith(true);
+    one.state = 'playing';
+    expect(ready({ players: 1, daily: true })).toBe(true);
+    for (const state of ['connecting', 'waiting', 'playing', 'away'] as const) {
+      phone.state = state;
+      expect(ready({ players: 2 })).toBe(true);
+      expect(ready({ players: 1, cpu: 'hard' })).toBe(false);
+      expect(ready({ players: 1, daily: true })).toBe(false);
+    }
+    expect(calls.end).toHaveBeenCalledOnce();
+    picker.items[1].onSelect();
+    menu.items[1].onSelect();
+    expect(calls.end).toHaveBeenCalledTimes(2);
+    expect(one.end).toHaveBeenCalledOnce();
+  });
+});
 
 describe('phonePage', () => {
   it('changes nothing on a site without a pairing service', async () => {
-    const { page, controls, calls, phoneChooses, PHONE_HELP } = await setup(null);
+    const { page, scene, phoneLobby, controls, calls, phoneChooses, one } = await setup(null);
+    expect(phoneLobby(scene, 'pong', controls as unknown as ArcadeControls, {} as OptionMenu)).toBeUndefined();
     expect(page(controls)).toBeUndefined();
-    phoneChooses();
-    expect(PHONE_HELP).toBe('');
+    phoneChooses('pong');
+    expect(one.show).not.toHaveBeenCalled();
     expect(controls.addVirtual).not.toHaveBeenCalled();
     expect(calls.show).not.toHaveBeenCalled();
   });
 
-  it('has nothing for a solo game, which lets a phone from an earlier match go', async () => {
-    const { page, calls } = await setup();
-    expect(page(undefined)).toBeUndefined();
+  it('offers P1 in solo and releases only the unused P2 seat', async () => {
+    const { page, calls, first, one } = await setup();
+    expect(page(undefined)!.label).toBe('PHONES');
+    expect(first.addVirtual).toHaveBeenCalledTimes(6);
+    one.stick = { x: 0.6, y: 0 };
+    expect(first.setStick.mock.calls[0][0]()).toEqual(one.stick);
     expect(calls.end).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps invitations, controls, labels and rumble with the chosen player', async () => {
+    const { page, controls, first, one, phone, calls, pause } = await setup();
+    const connect = vi.spyOn(one, 'connect').mockReturnValue(undefined);
+    const rumble = vi.spyOn(one, 'rumble').mockReturnValue(undefined);
+    const other = vi.spyOn(phone, 'rumble').mockReturnValue(undefined);
+    page(controls)!.create([], pause).show(true);
+    picker.items[0].onSelect();
+    menu.items[0].onSelect();
+    expect(connect).toHaveBeenCalledWith({ id: 'gh-arcade-pong', name: 'Neon Pong P1' });
+    expect(calls.connect).not.toHaveBeenCalled();
+    expect(one.show).toHaveBeenCalledWith(expect.objectContaining({ playerLabel: 'PLAYER 1' }));
+    expect(phone.show).toHaveBeenCalledWith(expect.objectContaining({ playerLabel: 'PLAYER 2' }));
+    (first as unknown as ArcadeControls).onRumble!(0.4, 60);
+    expect(rumble).toHaveBeenCalledWith(0.4, 60);
+    expect(other).not.toHaveBeenCalled();
+    one.stick = { x: 1, y: 0 };
+    phone.stick = { x: -1, y: 0 };
+    expect(first.setStick.mock.calls[0][0]().x).toBe(1);
+    expect(controls.setStick.mock.calls[0][0]().x).toBe(-1);
   });
 
   it('adds the phone to the controls of the second seat', async () => {
     const { page, controls, phone } = await setup();
-    expect(page(controls)!.label).toBe('PHONE FOR P2');
+    expect(page(controls)!.label).toBe('PHONES');
     phone.stick = { x: 0, y: 1 };
     expect(controls.setStick.mock.calls[0][0]()).toEqual({ x: 0, y: 1 });
     const held = vi.spyOn(phone, 'isDown').mockImplementation((action) => action === 'pause');
@@ -97,17 +161,19 @@ describe('the phone page of the pause menu', () => {
   it('names the service and what it learns, and asks for nothing until CONNECT', async () => {
     const { page, controls, pause, calls, texts } = await setup();
     page(controls)!.create([], pause).show(true);
+    picker.items[1].onSelect();
     expect(texts[0].text).toContain('controller.plus, an outside service');
     expect(texts[0].text).toContain('Nothing is loaded or sent until you choose CONNECT.');
     expect(menu.labels).toEqual(['CONNECT', 'BACK']);
     expect(calls.connect).not.toHaveBeenCalled();
     menu.items[0].onSelect();
-    expect(calls.connect.mock.calls).toEqual([[{ id: 'gh-arcade-pong', name: 'Neon Pong' }]]);
+    expect(calls.connect.mock.calls).toEqual([[{ id: 'gh-arcade-pong', name: 'Neon Pong P2' }]]);
   });
 
   it('follows the connection, with a way out in every state', async () => {
     const { page, controls, pause, phone, events } = await setup();
     page(controls)!.create([], pause).show(true);
+    picker.items[1].onSelect();
     phone.name = 'Kim';
     phone.qr = '<svg onload="x"/>';
     const seen = (['connecting', 'waiting', 'playing', 'away', 'failed'] as const).map((state) => {
@@ -115,7 +181,7 @@ describe('the phone page of the pause menu', () => {
       events.emit('update');
       return [...menu.labels];
     });
-    expect(seen).toEqual([['BACK', 'CANCEL'], ['BACK', 'END PHONE PLAY'], ['RESUME', 'END PHONE PLAY'], ['BACK', 'END PHONE PLAY'], ['TRY AGAIN', 'BACK']]);
+    expect(seen).toEqual([['BACK', 'CANCEL'], ['BACK', 'END P2 PHONE'], ['BACK', 'END P2 PHONE'], ['BACK', 'END P2 PHONE'], ['TRY AGAIN', 'BACK']]);
     // The service's SVG is only ever a picture, and drawn once.
     expect(pictures).toEqual(['data:image/svg+xml;charset=utf-8,%3Csvg%20onload%3D%22x%22%2F%3E']);
   });
@@ -129,7 +195,7 @@ describe('the phone page of the pause menu', () => {
     time.paused = true;
     shown.show(true);
     expect(last()).toMatchObject({ move: 'dpad', buttons: [{ id: 'face.south', label: 'OK' }], hint: 'START: RESUME' });
-    phoneChooses();
+    phoneChooses('pong');
     expect(last()).not.toHaveProperty('start');
     events.emit('shutdown');
     expect(last()).toMatchObject({ kind: 'waiting' });

@@ -43,6 +43,8 @@ export interface MenuOptions {
    * turn with turnFrom(), and such a run sets no high score, daily result or trophy.
    */
   turns?: boolean;
+  /** An optional setup screen beside the mode picker. It can hold a start for a seat change. */
+  lobby?: (scene: Phaser.Scene, gameId: string, controls: ArcadeControls, modes: OptionMenu) => ((data: object) => boolean) | undefined;
 }
 
 /**
@@ -82,7 +84,8 @@ export function buildMenu(scene: Phaser.Scene, opts: MenuOptions): void {
   const modes = opts.turns ? withTurns(opts.modes, opts.startData) : opts.modes;
   if (modes) {
     let started = false;
-    new OptionMenu(scene, new ArcadeControls(scene), {
+    const controls = new ArcadeControls(scene);
+    const menu = new OptionMenu(scene, controls, {
       x: width / 2,
       y: 410,
       // Three or more choices sit closer together to fit the screen.
@@ -95,13 +98,14 @@ export function buildMenu(scene: Phaser.Scene, opts: MenuOptions): void {
       items: modes.map((m) => ({
         label: m.label,
         onSelect: () => {
-          if (started) return;
+          if (started || (ready && !ready(m.data))) return;
           started = true;
           setTurnRun(turnFrom(m.data) !== null);
           fadeToScene(scene, startScene, m.data);
         },
       })),
     });
+    const ready = opts.lobby?.(scene, opts.gameId, controls, menu);
     return;
   }
   blinkingPrompt(scene, width / 2, 410, isTouchDevice() ? 'TAP TO START' : `CLICK OR PRESS ${keyLabel('action', true)}`);
@@ -301,6 +305,8 @@ export interface GameOverData {
   dailyPast?: boolean;
   /** True when any part of the run was slowed by the speed assist: it is shown but sets no record, daily result or trophy. */
   assisted?: boolean;
+  /** Carry extra controllers into PLAY AGAIN without changing the next run's data. */
+  menuControls?: (scene: Phaser.Scene, gameId: string, controls: ArcadeControls) => void;
   restartScene?: string;
   restartData?: object;
 }
@@ -378,7 +384,9 @@ export class ArcadeGameOverScene extends Phaser.Scene {
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, onShutdown);
       };
       const shareable = canShare();
-      const menu = new OptionMenu(this, new ArcadeControls(this), {
+      const controls = new ArcadeControls(this);
+      data.menuControls?.(this, data.gameId, controls);
+      const menu = new OptionMenu(this, controls, {
         x: width / 2,
         y: 450,
         // Four options need to sit closer together to fit the screen.

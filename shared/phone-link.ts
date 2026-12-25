@@ -1,7 +1,7 @@
 import { PAD, rumbleEffect } from './gamepad';
 
 /**
- * A friend's phone as player 2: the game's end of the line to phone.html, the sandboxed page that runs
+ * A phone in one seat: the game's end of the line to phone.html, the sandboxed page that runs
  * the pairing service's code (build/phone-page.ts). That code is not trusted here. What it says is checked
  * and cut down to a name, a stick and the six actions below, and a phone that goes quiet, drops out or
  * leaves lets go of everything at once. The line outlives the scenes, so a rematch keeps the phone.
@@ -86,6 +86,7 @@ export class PhoneLink {
   stick = { x: 0, y: 0 };
 
   private line: PhoneLine | null = null;
+  private blocked = false;
   private held = 0;
   private tapped = 0;
   private missed = 0;
@@ -118,6 +119,7 @@ export class PhoneLink {
     window.removeEventListener('pagehide', this.end);
     this.line?.close();
     this.line = null;
+    this.blocked = false;
     this.state = 'off';
     this.online = true;
     this.name = this.qr = this.code = this.sent = '';
@@ -133,10 +135,22 @@ export class PhoneLink {
   /** To be called once a frame has read the controls. */
   endFrame(): void {
     this.tapped = 0;
+    // Retire an invitation after a deliberate leave or an expired reservation.
+    // If a round is changing, keep the pause request until it can be handled.
+    if (this.state === 'waiting' && this.name) {
+      const lost = this.lost;
+      this.end();
+      this.lost = lost;
+    }
   }
 
   /** Changes what the phone shows. It goes out a moment later, so a round that ends and starts again changes nothing. */
   show(view: object): void {
+    // A held OK must not fire a shot or choose a second option on the next screen.
+    if (this.view && JSON.stringify(this.view) !== JSON.stringify(view) && (this.held || this.stick.x || this.stick.y)) {
+      this.blocked = true;
+      this.letGo();
+    }
     this.view = view;
     this.sending ??= window.setTimeout(() => {
       this.sending = undefined;
@@ -193,22 +207,32 @@ export class PhoneLink {
       this.name = label(phone.name, 16) || 'PHONE';
       this.stick = { x: axis(phone.x), y: axis(phone.y) };
       const held = typeof phone.buttons === 'number' ? phone.buttons : 0;
+      if (this.blocked) {
+        this.blocked = !!(held || this.stick.x || this.stick.y);
+        return this.letGo();
+      }
       // A tap can begin and end between two frames, and must count all the same.
       this.tapped |= held & ~this.held;
       this.held = held;
       return;
     }
-    if (this.state === 'playing') this.lost = true;
+    if (this.state === 'playing') this.lost = this.blocked = true;
     this.state = phone || !this.online ? 'away' : 'waiting';
     this.letGo();
   }
 
   private tick(): void {
     this.missed++;
-    if (this.missed === STALE_TICKS) this.letGo();
+    if (this.missed === STALE_TICKS) {
+      if (this.state === 'playing') {
+        this.lost = this.blocked = true;
+        this.state = 'away';
+      }
+      this.letGo();
+    }
     if (this.missed === DEAD_TICKS) this.fail('unreachable');
   }
 }
 
-/** The one phone that can join. Marked pure, so a build without phones leaves all of this out. */
-export const phone = /* @__PURE__ */ new PhoneLink();
+/** Separate one-seat invitations: neither join order nor a reconnect can swap players. */
+export const phones = [/* @__PURE__ */ new PhoneLink(), /* @__PURE__ */ new PhoneLink()];

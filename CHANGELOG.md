@@ -6,7 +6,7 @@ Notable changes to GH Arcade, newest first. The site deploys from `main` on ever
 
 ### Added
 
-- Neon Pong, Neon Snake and Star Siege: a friend can play player 2 on a phone, from PHONE FOR P2 in the pause menu. Off until the site names a pairing service in `shared/phone-host.ts`.
+- Neon Pong, Neon Snake and Star Siege: choose PHONES on the title or pause screen to add a phone for either player or both. Player 1 can also play solo, against the CPU or in a daily challenge. Off until the site names a pairing service in `shared/phone-host.ts`.
 
 ## 2026-12-24
 

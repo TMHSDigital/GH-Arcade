@@ -1,6 +1,6 @@
 /**
- * The service that pairs a friend's phone with the second seat of a two-player game, or null to leave
- * phones out of the arcade: no option in the pause menu, no extra page in the build, nothing from outside.
+ * The service that pairs a phone with a player, or null to leave
+ * phones out of the arcade: no menu option, no extra page in the build, nothing from outside.
  *
  * 'https://controller.plus' offers them. That is a decision for whoever runs the site, not a preference:
  * the build then has one more page, phone.html, whose own policy lets in that service's code, as the

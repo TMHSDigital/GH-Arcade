@@ -29,7 +29,7 @@ export interface PauseOptions {
   onChange?: (paused: boolean) => void;
   /** Data for "Restart"; defaults to whatever the scene was started with. */
   restartData?: object;
-  /** One more page, opened from the main one: a friend's phone as player 2 (shared/phone-menu.ts). */
+  /** One more page, opened from the main one: phone controllers (shared/phone-menu.ts). */
   page?: PausePage;
 }
 
