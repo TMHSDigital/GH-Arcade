@@ -412,6 +412,7 @@ startArcadeGame({ scenes: [MenuScene, GameScene, ArcadeGameOverScene] });
 | --- | --- |
 | [`controls.ts`](shared/controls.ts) | `ArcadeControls`: keyboard, gamepad and on-screen touch input behind `isDown()`, `justPressed()` and `axisX`/`axisY`, with extra per-game bindings, and `rumble()` for that player's gamepad. |
 | [`pause.ts`](shared/pause.ts) | `PauseController`: pause and mute keys, a pause menu (resume, restart, settings, main menu, arcade), and auto-pause when the tab loses focus or a gamepad disconnects. |
+| [`phone-menu.ts`](shared/phone-menu.ts) | `phonePage()`: a pause menu page that lets a friend's phone play the second seat of a two-player game, paired by an outside service. Off: [`phone-host.ts`](shared/phone-host.ts) names no service, so players see none of it and nothing is loaded from outside. |
 | [`menu.ts`](shared/menu.ts) | `OptionMenu`: a row or column of choices that works with keys, gamepad, mouse and touch. |
 | [`modes.ts`](shared/modes.ts) | Links to a menu mode: `?mode=<label>` in a game's address opens its menu on that mode (`?mode=daily`, `?mode=2-players`). `buildMenu()` reads it, so games with `modes` need nothing extra. |
 | [`chrome.ts`](shared/chrome.ts) | The page around the canvas: pause and fullscreen buttons, the loading indicator and the rotate hint. It also keeps the screen on during a run ([`wake-lock.ts`](shared/wake-lock.ts)), which any game with a `PauseController` gets for free. |

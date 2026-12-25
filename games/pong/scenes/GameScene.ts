@@ -22,6 +22,7 @@ import { trophiesFor } from '../../../shared/achievements';
 import { ArcadeControls } from '../../../shared/controls';
 import { frameSeconds } from '../../../shared/frame';
 import { PauseController } from '../../../shared/pause';
+import { phoneChooses, phonePage } from '../../../shared/phone-menu';
 import { endRun, SCENE, showMatchResult } from '../../../shared/scenes';
 import { noise, tone } from '../../../shared/sfx';
 import { burstEmitter, fadeInScene, hex, HUD_LABEL_STYLE, HUD_STYLE, impact, NEON, PIXEL_FONT, sparkTexture } from '../../../shared/ui';
@@ -128,7 +129,11 @@ export class GameScene extends Phaser.Scene {
     this.rallyText = this.add.text(WIDTH / 2, HEIGHT - 34, '', { fontFamily: PIXEL_FONT, fontSize: '11px', color: hex(NEON.yellow) }).setOrigin(0.5);
 
     const humans = this.paddles.filter((p) => p.controls).map((p) => p.controls!);
-    this.pause = new PauseController(this, humans, { canPause: () => !this.over, restartData: versusRestartData(this.versus, this.cpuLevel) });
+    this.pause = new PauseController(this, humans, {
+      canPause: () => !this.over,
+      restartData: versusRestartData(this.versus, this.cpuLevel),
+      page: phonePage(this, humans[1], GAME_ID, { move: 'stick', moves: 'PADDLE' }),
+    });
     this.bindTouch();
     this.serve(Math.random() < 0.5 ? -1 : 1);
   }
@@ -276,6 +281,7 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     unlock('pong.versus');
+    phoneChooses();
     showMatchResult(this, [you.controls!, other.controls!], {
       gameId: GAME_ID,
       title: `PLAYER ${winner === you ? 1 : 2} WINS!`,

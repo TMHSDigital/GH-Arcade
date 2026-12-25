@@ -3,9 +3,11 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { readdirSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { BASE, gamePages } from './build/game-pages.ts';
+import { PHONE_PAGE, phonePage } from './build/phone-page.ts';
 import { thumbnailVersions } from './build/thumbnails.ts';
 import { thumbnailUrl } from './games/registry.ts';
 import registry from './games/registry.json' with { type: 'json' };
+import { PHONE_HOST } from './shared/phone-host.ts';
 
 const root = import.meta.dirname;
 const thumbnails = thumbnailVersions(registry, resolve(root, 'public'));
@@ -45,6 +47,8 @@ export default defineConfig({
   plugins: [
     // Shared head tags, title, back link and loader for every game page.
     gamePages(registry),
+    // The page a friend's phone is paired through, if the site offers that (shared/phone-host.ts).
+    phonePage(PHONE_HOST),
     // Installable app with offline play: the service worker precaches the hub, every game and the shared
     // Phaser chunk, so once the arcade has loaded online it works with no connection at all.
     VitePWA({
@@ -84,8 +88,8 @@ export default defineConfig({
         clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2}'],
         // Only link previews fetch the share image, so it does not need to work offline. The card
-        // thumbnails are listed below by the versioned address the hub loads them from.
-        globIgnores: ['social.jpg', ...Object.keys(thumbnails)],
+        // thumbnails are listed below by the versioned address the hub loads them from. Pairing a phone needs the network anyway.
+        globIgnores: ['social.jpg', PHONE_PAGE, ...Object.keys(thumbnails)],
         // No revision: the version is in the address, so the worker installs each thumbnail through the
         // HTTP cache and reuses what the hub has just downloaded (build/thumbnails.ts).
         additionalManifestEntries: Object.keys(thumbnails).map((path) => ({ url: thumbnailUrl(path, thumbnails), revision: null })),

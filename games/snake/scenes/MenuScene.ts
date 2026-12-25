@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_ID, HEIGHT, WIDTH } from '../config';
+import { PHONE_HELP } from '../../../shared/phone-menu';
 import { DAILY_MODE_LABEL } from '../../../shared/rng';
 import { buildMenu, SCENE } from '../../../shared/scenes';
 import { helpKeys } from '../../../shared/settings';
@@ -21,7 +22,7 @@ export class MenuScene extends Phaser.Scene {
       gameId: GAME_ID,
       title: ['NEON', 'SNAKE'],
       colors: [NEON.cyan, NEON.green],
-      help: `Solo: ${helpKeys(['left', 'right', 'up', 'down'], 'arrows / WASD')} / swipe / d-pad    Versus: P1 WASD or pad 1, P2 arrows or pad 2\nPause: ${helpKeys('pause', 'P')} / Start    Mute: ${helpKeys('mute', 'M')}`,
+      help: `Solo: ${helpKeys(['left', 'right', 'up', 'down'], 'arrows / WASD')} / swipe / d-pad    Versus: P1 WASD or pad 1, P2 arrows or pad 2\nPause: ${helpKeys('pause', 'P')} / Start    Mute: ${helpKeys('mute', 'M')}${PHONE_HELP}`,
       modes: [
         { label: '1 PLAYER', data: { players: 1 } },
         { label: '2 PLAYERS', data: { players: 2 } },

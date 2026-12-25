@@ -19,6 +19,7 @@ import { getHighScore, trophiesFor } from '../../../shared/achievements';
 import { ArcadeControls } from '../../../shared/controls';
 import { frameMs } from '../../../shared/frame';
 import { PauseController } from '../../../shared/pause';
+import { phoneChooses, phonePage } from '../../../shared/phone-menu';
 import { dailyOutcome, type DailyRun, dailyRunFrom, type Rng } from '../../../shared/rng';
 import { endRun, SCENE, showMatchResult } from '../../../shared/scenes';
 import { noise, playNotes, tone } from '../../../shared/sfx';
@@ -166,7 +167,11 @@ export class GameScene extends Phaser.Scene {
       this,
       this.players.map((p) => p.controls),
       // Restart begins a fresh match rather than replaying the current round.
-      { canPause: () => !this.over, restartData: { players: this.versus ? 2 : 1, daily: this.daily !== null } },
+      {
+        canPause: () => !this.over,
+        restartData: { players: this.versus ? 2 : 1, daily: this.daily !== null },
+        page: phonePage(this, this.players[1]?.controls, GAME_ID, { move: 'dpad', moves: 'STEER' }),
+      },
     );
     this.createHud();
 
@@ -397,6 +402,7 @@ export class GameScene extends Phaser.Scene {
 
   private matchOver(winner: Player): void {
     const controls = this.players.map((p) => p.controls);
+    phoneChooses();
     showMatchResult(this, controls, {
       gameId: GAME_ID,
       title: `PLAYER ${winner.id} WINS!`,

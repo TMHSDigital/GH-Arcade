@@ -2,6 +2,12 @@
 
 Notable changes to GH Arcade, newest first. The site deploys from `main` on every push, so there are no version numbers; entries are grouped by date. The [roadmap](README.md#roadmap) lists what is planned.
 
+## 2026-12-25
+
+### Added
+
+- Neon Pong, Neon Snake and Star Siege: a friend can play player 2 on a phone, from PHONE FOR P2 in the pause menu. Off until the site names a pairing service in `shared/phone-host.ts`.
+
 ## 2026-12-24
 
 ### Added

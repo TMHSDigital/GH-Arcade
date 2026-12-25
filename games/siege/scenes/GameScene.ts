@@ -53,6 +53,7 @@ import { trophiesFor } from '../../../shared/achievements';
 import { ArcadeControls } from '../../../shared/controls';
 import { frameSeconds } from '../../../shared/frame';
 import { PauseController } from '../../../shared/pause';
+import { phonePage } from '../../../shared/phone-menu';
 import { dailyOutcome, type DailyRun, dailyRunFrom, diceFor } from '../../../shared/rng';
 import { endRun, SCENE } from '../../../shared/scenes';
 import { noise, playNotes, SUCCESS_NOTES, tone } from '../../../shared/sfx';
@@ -177,7 +178,11 @@ export class GameScene extends Phaser.Scene {
     this.pause = new PauseController(
       this,
       this.ships.map((s) => s.controls),
-      { canPause: () => !this.over, restartData: { players: this.coop ? 2 : 1, daily: this.daily !== null } },
+      {
+        canPause: () => !this.over,
+        restartData: { players: this.coop ? 2 : 1, daily: this.daily !== null },
+        page: phonePage(this, this.ships[1]?.controls, GAME_ID, { move: 'stick', moves: 'MOVE', action: 'FIRE' }),
+      },
     );
 
     if (!this.coop) this.bindTouch();
