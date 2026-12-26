@@ -91,6 +91,8 @@ describe('daily challenge tag', () => {
   it('is on exactly the games whose menu offers a daily mode', () => {
     const tagged = games.filter((g) => g.tags.includes('daily')).map((g) => g.slug).sort();
     const offering = games
+      // A game that does not run on Phaser has no menu scene (games/drift).
+      .filter((g) => existsSync(resolve(gamesDir, g.slug, 'scenes', 'MenuScene.ts')))
       .filter((g) => readFileSync(resolve(gamesDir, g.slug, 'scenes', 'MenuScene.ts'), 'utf8').match(/DAILY_MODES|DAILY_MODE_LABEL/))
       .map((g) => g.slug)
       .sort();

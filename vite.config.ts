@@ -38,7 +38,7 @@ export default defineConfig({
         ...discoverGames(),
       },
       output: {
-        manualChunks: (id) => (id.includes('node_modules/phaser') ? 'phaser' : undefined),
+        manualChunks: (id) => ['phaser', 'three'].find((engine) => id.includes(`node_modules/${engine}/`)),
       },
     },
   },

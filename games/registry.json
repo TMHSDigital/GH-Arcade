@@ -303,5 +303,19 @@
     "controls": "Hold Space / Up / A / the screen to thrust",
     "thumbnail": "thumbs/glide.jpg",
     "added": "2026-12-03"
+  },
+  {
+    "slug": "drift",
+    "title": "Drift Rig",
+    "description": "Fly a mining rig that never quite stops. Match speed with an asteroid to drill it, scoop up the ore, fit upgrades, and hold off a growing swarm of wrecks.",
+    "tags": [
+      "action",
+      "shooter",
+      "3d"
+    ],
+    "accent": "#f2c14e",
+    "controls": "WASD + mouse, or arrows + Shift / two touch sticks / gamepad",
+    "thumbnail": "thumbs/drift.jpg",
+    "added": "2026-12-24"
   }
 ]
