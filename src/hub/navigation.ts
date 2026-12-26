@@ -70,9 +70,9 @@ export function steppedValue(value: number, min: number, max: number, step: numb
   return Math.max(min, Math.min(max, next));
 }
 
-/** The controls in a panel that a gamepad can reach: visible, enabled buttons, inputs and lists. */
+/** The visible, enabled controls that a gamepad can reach inside a panel. */
 function panelControls(dialog: HTMLElement): HTMLElement[] {
-  return [...dialog.querySelectorAll<HTMLElement>('button, input, select')].filter(
+  return [...dialog.querySelectorAll<HTMLElement>('a[href], button, input, select')].filter(
     (el) => !(el as HTMLButtonElement).disabled && el.getAttribute('type') !== 'file' && el.getClientRects().length > 0,
   );
 }
@@ -128,14 +128,18 @@ function adjustPanelControl(dir: number): void {
   el.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
-/** A on the focused control: press the button or tick the box. With nothing focused yet, focus the first control. */
+/** A activates the focused button, link or toggle; with no focused control, move focus into the panel. */
 function activatePanelControl(dialog: HTMLDialogElement): void {
   const el = document.activeElement;
   if (!(el instanceof HTMLElement) || !dialog.contains(el) || !panelControls(dialog).includes(el)) {
     movePanelFocus(dialog, 1);
     return;
   }
-  if (el instanceof HTMLButtonElement || (el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio'))) el.click();
+  if (
+    el instanceof HTMLAnchorElement ||
+    el instanceof HTMLButtonElement ||
+    (el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio'))
+  ) el.click();
 }
 
 function cycleFilter(dir: number): void {
