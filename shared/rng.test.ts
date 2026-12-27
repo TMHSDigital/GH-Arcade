@@ -10,6 +10,11 @@ const take = (seed: number | string, n = 8) => {
 };
 
 describe('createRng', () => {
+  it('pins the first four values of a numeric seed for replay compatibility', () => {
+    // Changing this sequence changes daily games and shared replays.
+    expect(take(42, 4)).toEqual([2581720956, 1925393290, 3661312704, 2876485805].map((n) => n / 2 ** 32));
+  });
+
   it('gives the same sequence for the same seed', () => {
     expect(take(42)).toEqual(take(42));
     expect(take('2026-11-12')).toEqual(take('2026-11-12'));
@@ -87,6 +92,13 @@ describe('daily challenge', () => {
 
 describe('daily challenge helpers', () => {
   const first = (rng: { next: () => number }, n = 6) => Array.from({ length: n }, () => rng.next());
+
+  it('pins the first four daily values for replay compatibility', () => {
+    // This sequence is part of the daily game format, not just a repeatability check.
+    expect(first(dailyRng('stack', '2026-11-13'), 4)).toEqual(
+      [2921204864, 3932423707, 3922950057, 1476792515].map((n) => n / 2 ** 32),
+    );
+  });
 
   it('offers a normal game and a daily one from the menu', () => {
     expect(DAILY_MODES.map((m) => m.label)).toEqual(['PLAY', 'DAILY']);
@@ -184,6 +196,24 @@ describe('daily challenge helpers', () => {
       }
       expect(dice('d').chance(0)).toBe(false);
       expect(dice('d').chance(1)).toBe(true);
+    }
+  });
+
+  it('diceFor covers all four integer values in a fixed daily', () => at('2026-11-13T12:00:00Z', () => {
+    const die = diceFor(dailyRunFrom({ daily: true }, 'stack'))('range');
+    const rolls = Array.from({ length: 200 }, () => die.between(3, 6));
+    expect([...new Set(rolls)].sort()).toEqual([3, 4, 5, 6]);
+  }));
+
+  it('diceFor covers all four integer values in a normal game without a random test outcome', () => {
+    let i = 0;
+    const random = vi.spyOn(Math, 'random').mockImplementation(() => (i++ % 4) / 4);
+    try {
+      const die = diceFor(null)('range');
+      const rolls = Array.from({ length: 200 }, () => die.between(3, 6));
+      expect([...new Set(rolls)].sort()).toEqual([3, 4, 5, 6]);
+    } finally {
+      random.mockRestore();
     }
   });
 

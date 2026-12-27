@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { dailyRng } from '../../shared/rng';
 import {
   Bag,
   type Board,
@@ -195,6 +196,11 @@ describe('line clears', () => {
 });
 
 describe('Bag', () => {
+  it('pins the first seven pieces of a past daily', () => {
+    const bag = new Bag(dailyRng('stack', '2026-11-13').next);
+    expect(Array.from({ length: 7 }, () => bag.next())).toEqual(['I', 'T', 'S', 'O', 'L', 'J', 'Z']);
+  });
+
   it('deals a permutation of all seven pieces per bag', () => {
     const bag = new Bag(seeded(42));
     for (let run = 0; run < 5; run++) {
