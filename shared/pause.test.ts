@@ -75,7 +75,8 @@ async function setup(opts: PauseOptions = {}, settings: Partial<Settings> = {}, 
   vi.stubGlobal('window', win);
   vi.resetModules();
   (await import('./settings')).updateSettings(settings);
-  const { PauseController, PAUSE_REQUEST_EVENT, PAUSE_STATE_EVENT } = await import('./pause');
+  const { PauseController } = await import('./pause');
+  const { PAUSE_REQUEST_EVENT, PAUSE_STATE_EVENT } = await import('./pause-events');
   const menus = ((await import('./menu')).OptionMenu as unknown as { instances: StubMenu[] }).instances;
   // The stand-in outlives a module reset, so start each test with no menus from the one before.
   menus.length = 0;

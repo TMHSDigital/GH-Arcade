@@ -17,6 +17,7 @@ Notable changes to GH Arcade, newest first. The site deploys from `main` on ever
 - Snake, Pong and Star Siege: the two-player help names the keys each seat really uses after they are changed on the hub.
 - Merging a backup keeps the Breakout level you drew on this device instead of mixing it with the one in the backup.
 - Drift Rig: the rig and the field no longer shake on screens faster than 60 Hz or with the speed assist on.
+- Drift Rig: a Fullscreen button, as in every other game, and the page's Pause button turns into Resume while the game is paused.
 
 ## 2026-12-25
 

@@ -6,7 +6,6 @@ import { nearestEnemy } from './aim';
 import { forceDraft, pickDraft } from './draft';
 import { input, resetInput } from './input';
 import { modsAreIdentity } from './mods';
-import { seedFromString } from './rng';
 import { stepWorld } from './step';
 import { generateAsteroidField } from './systems/asteroids';
 import { AsteroidTag, createRun, EnemyTag, OreTag, Position, Radius, spawn, Tier, Velocity, type GameWorld } from './world';
@@ -17,7 +16,7 @@ import { AsteroidTag, createRun, EnemyTag, OreTag, Position, Radius, spawn, Tier
  */
 function boot(seed: string): GameWorld {
   resetInput();
-  const ctx = createRun(seedFromString(seed));
+  const ctx = createRun(seed);
   generateAsteroidField(ctx);
   return ctx;
 }

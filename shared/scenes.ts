@@ -1,13 +1,13 @@
 import Phaser from 'phaser';
-import { clearRecentUnlocks, drainRecentUnlocks, getHighScore, recordDailyPlay, recordRun, TOP_SIZE, type Trophy } from './achievements';
+import { clearRecentUnlocks, getHighScore, recordDailyPlay, TOP_SIZE, type Trophy } from './achievements';
 import { ArcadeControls } from './controls';
 import { markRunStart, runAssisted } from './frame';
 import { OptionMenu } from './menu';
 import { modeIndex, modeQuery, withoutDay } from './modes';
 import { DAILY_MODE_LABEL, dailyResult, pastDailyLine, playedDaily, takeLinkedDayPlayed } from './rng';
+import { finishRun } from './run-record';
 import { playNotes, SUCCESS_NOTES } from './sfx';
 import { keyLabel } from './settings';
-import { requestPersistence } from './storage';
 import { canShare, resultText, shareResult } from './share';
 import { openSharePanel } from './share-panel';
 import { showToast } from './toast';
@@ -112,23 +112,7 @@ export function buildMenu(scene: Phaser.Scene, opts: MenuOptions): void {
   onStart(scene, () => fadeToScene(scene, startScene, opts.startData ?? {}));
 }
 
-/**
- * Records a finished run: counts the play, keeps the score if it is a new best or makes the game's
- * top scores (`rank` is its place there, or 0), and returns the trophies earned during the run.
- * Leave `score` out for matches that have none (two-player versus); the play still counts but
- * cannot be a record.
- */
-export function finishRun(gameId: string, score?: number): { isRecord: boolean; rank: number; earned: Trophy[] } {
-  // A run slowed by the speed assist sets no record and counts for nothing (see runAssisted in frame.ts).
-  if (runAssisted()) {
-    clearRecentUnlocks();
-    return { isRecord: false, rank: 0, earned: [] };
-  }
-  const { isRecord, rank } = recordRun(gameId, score);
-  // There is now progress worth keeping: ask the browser not to clear it (once per device).
-  requestPersistence();
-  return { isRecord: isRecord && score !== undefined, rank: score === undefined ? 0 : rank, earned: drainRecentUnlocks() };
-}
+export { finishRun };
 
 /** What the game-over screen says in place of a run's own detail line when the speed assist was on. */
 export const ASSIST_LINE = 'ASSIST RUN: NO RECORDS';
