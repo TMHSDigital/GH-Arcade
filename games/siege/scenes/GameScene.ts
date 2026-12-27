@@ -14,6 +14,7 @@ import {
   WIDTH,
 } from '../config';
 import {
+  aimTarget,
   alienPoints,
   alienSpot,
   buildShields,
@@ -432,7 +433,8 @@ export class GameScene extends Phaser.Scene {
     // A random column fires from its lowest alien; half the time it picks one above a player.
     const cols = firingColumns(this.aliens);
     if (!cols.length) return;
-    const target = this.ships.find((s) => s.active);
+    // Not one of the seeded rolls: with one cannon it changes nothing, and co-op has no daily.
+    const target = aimTarget(this.ships, Math.random());
     const columnX = (c: number) => this.aliens.find((a) => a.col === c)!.img.x;
     const col = pickFiringColumn(cols, columnX, target ? target.img.x : null, dice);
     const shooter = lowestInColumn(this.aliens, col);
@@ -444,6 +446,7 @@ export class GameScene extends Phaser.Scene {
     for (let i = this.enemyShots.length - 1; i >= 0; i--) {
       const e = this.enemyShots[i];
       const fromY = e.y;
+      e.fromY = fromY;
       e.y += speed * dt;
       e.phase += dt * 20;
       let gone = enemyShotGone(e);

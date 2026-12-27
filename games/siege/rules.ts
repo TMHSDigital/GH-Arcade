@@ -40,6 +40,8 @@ import type { Dice } from '../../shared/rng';
 export interface Shot {
   x: number;
   y: number;
+  /** Its height before its last move; where it is now for a shot that has not moved yet. */
+  fromY?: number;
 }
 
 /** A box by its middle and half sizes: an alien as the rules see it. */
@@ -103,6 +105,7 @@ export function playerShot(x: number): Shot {
 
 /** Moves a player shot up for one frame. Returns false once it has left the top of the field. */
 export function movePlayerShot(s: Shot, dt: number): boolean {
+  s.fromY = s.y;
   s.y -= PLAYER_BULLET_SPEED * dt;
   return s.y >= PLAYER_SHOT_TOP;
 }
@@ -117,9 +120,15 @@ export function shotHitsMothership(s: Shot, motherX: number): boolean {
   return Math.abs(motherX - s.x) < 26 && Math.abs(MOTHERSHIP_Y - s.y) < 12;
 }
 
-/** A player shot meeting an enemy shot: they cancel each other out. */
+/**
+ * A player shot meeting an enemy shot: they cancel each other out. The two close on each other by
+ * up to 45 px in a slow frame, so this looks at both whole moves: they met if the player's shot was
+ * not yet past the other before them, and is level with it or past it now.
+ */
 export function shotsClash(s: Shot, enemy: Shot): boolean {
-  return Math.abs(enemy.x - s.x) < 6 && Math.abs(enemy.y - s.y) < 12;
+  const before = (s.fromY ?? s.y) - (enemy.fromY ?? enemy.y);
+  const now = s.y - enemy.y;
+  return Math.abs(enemy.x - s.x) < 6 && before > -12 && now < 12;
 }
 
 // ---------------------------------------------------------------- formation
@@ -164,6 +173,12 @@ export function stepFormation(f: Formation, minX: number, maxX: number): boolean
   }
   f.fx += STEP_X * f.dir;
   return false;
+}
+
+/** Whom the aliens aim at: any one of the cannons still in play (`roll` is from 0 up to 1). */
+export function aimTarget<T extends { active: boolean }>(ships: T[], roll: number): T | undefined {
+  const active = ships.filter((s) => s.active);
+  return active[Math.floor(roll * active.length)];
 }
 
 /** The invasion lands once the bottom edge of the lowest alien reaches the cannons' line. */

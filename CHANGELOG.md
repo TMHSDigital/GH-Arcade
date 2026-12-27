@@ -24,6 +24,7 @@ Notable changes to GH Arcade, newest first. The site deploys from `main` on ever
 - Hub: the keyboard keeps its place after a key or gamepad button is changed and when the cards are redrawn.
 - Neon Crates: restoring a backup keeps the level you pasted last.
 - Two-player games: when one gamepad drops out, the other stays with its player, and a new one goes to the seat without a pad.
+- Star Siege: head-on shots always cancel, also at low frame rates, and in co-op the aliens aim at both players.
 
 ## 2026-12-25
 

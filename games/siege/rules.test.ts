@@ -28,6 +28,7 @@ import {
   WIDTH,
 } from './config';
 import {
+  aimTarget,
   type AlienCore,
   alienPoints,
   alienSpot,
@@ -58,6 +59,7 @@ import {
   type Shield,
   shotHitsAlien,
   shotHitsMothership,
+  type Shot,
   shotsClash,
   spawnMothership,
   steerToward,
@@ -135,6 +137,39 @@ describe('cannons and their shots', () => {
     expect(shotsClash({ x: 100, y: 300 }, { x: 105, y: 311 })).toBe(true);
     expect(shotsClash({ x: 100, y: 300 }, { x: 106, y: 300 })).toBe(false);
     expect(shotsClash({ x: 100, y: 300 }, { x: 100, y: 312 })).toBe(false);
+  });
+
+  it('cancels every head-on shot, however slow the frames are', () => {
+    for (const fps of [20, 30, 60]) {
+      const dt = 1 / fps;
+      for (let gap = 40; gap < 240; gap++) {
+        const s: Shot = { x: 100, y: 500 };
+        const enemy: Shot = { x: 100, y: 500 - gap };
+        let met = false;
+        // In the scene's order: the player's shot moves and is tested, then the enemy's moves.
+        while (!met && s.y > 40) {
+          movePlayerShot(s, dt);
+          met = shotsClash(s, enemy);
+          enemy.fromY = enemy.y;
+          enemy.y += 260 * dt;
+        }
+        expect(met, `${fps} fps, ${gap} px apart`).toBe(true);
+      }
+    }
+  });
+
+  it('does not cancel against a shot it was already past', () => {
+    expect(shotsClash({ x: 100, y: 280, fromY: 300 }, { x: 100, y: 325, fromY: 315 })).toBe(false);
+  });
+
+  it('aims at any cannon still in play', () => {
+    const [one, two] = [{ active: true }, { active: true }];
+    expect(aimTarget([one, two], 0)).toBe(one);
+    expect(aimTarget([one, two], 0.99)).toBe(two);
+    one.active = false;
+    expect(aimTarget([one, two], 0)).toBe(two);
+    two.active = false;
+    expect(aimTarget([one, two], 0.5)).toBeUndefined();
   });
 });
 
