@@ -107,7 +107,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
   {
     id: 'sympathetic-charge',
     label: 'Sympathetic charge',
-    description: 'A dying rock shocks enemies inside it.',
+    description: 'A dying rock shocks enemies near it.',
     maxStacks: 2,
     weight: 2,
     apply: (mods) => {

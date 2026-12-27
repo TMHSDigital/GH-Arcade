@@ -208,9 +208,10 @@ export function asteroidBreakSystem(ctx: GameWorld): void {
 
     if (mods.sympatheticCharge > 0) {
       const blast = SYMPATHETIC_DAMAGE * mods.sympatheticCharge;
-      for (const enemy of query(ctx.world, [EnemyTag, Position, Health])) {
+      for (const enemy of query(ctx.world, [EnemyTag, Position, Health, Radius])) {
         if (Health.hp[enemy] <= 0) continue;
-        if (Math.hypot(Position.x[enemy] - px, Position.z[enemy] - pz) <= rockR) {
+        const reach = rockR + Radius.r[enemy] + 1;
+        if (Math.hypot(Position.x[enemy] - px, Position.z[enemy] - pz) <= reach) {
           Health.hp[enemy] -= blast;
         }
       }
