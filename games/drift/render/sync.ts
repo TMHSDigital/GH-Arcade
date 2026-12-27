@@ -8,6 +8,7 @@ import { ENEMY_TYPES } from '../content/enemies';
 import { ASTEROID_TIERS } from '../content/asteroids';
 import { TUNING } from '../tuning';
 import type { Renderable } from './scene';
+import { rememberPositions, smoothPosition } from './smooth';
 
 const m = new THREE.Matrix4();
 const q = new THREE.Quaternion();
@@ -16,20 +17,23 @@ const tumble = new THREE.Vector3(0.37, 0.86, 0.35).normalize();
 const scale = new THREE.Vector3();
 const pos = new THREE.Vector3();
 const camTarget = new THREE.Vector3();
+const rigAt = { x: 0, z: 0 };
 
 /** Puts the camera straight over the rig, for the start of a run. */
 export function snapCamera(ctx: GameWorld, r: Renderable): void {
+  rememberPositions();
   r.camera.position.set(Position.x[ctx.player], r.cameraHeight, Position.z[ctx.player] + 0.001);
 }
 
 /**
- * Pulls simulation state into the scene graph once per rendered frame.
+ * Pulls simulation state into the scene graph once per rendered frame, `blend` of the way from the
+ * step before to the last one (see smooth.ts).
  * Nothing in `sim/` imports three, and nothing here writes to the ECS.
  */
-export function syncScene(ctx: GameWorld, r: Renderable, dt: number): void {
+export function syncScene(ctx: GameWorld, r: Renderable, dt: number, blend: number): void {
   const p = ctx.player;
-  const px = Position.x[p];
-  const pz = Position.z[p];
+  smoothPosition(p, blend, rigAt);
+  const { x: px, z: pz } = rigAt;
 
   r.rig.position.set(px, 0, pz);
   r.rig.rotation.y = Facing.angle[p];
@@ -45,6 +49,7 @@ export function syncScene(ctx: GameWorld, r: Renderable, dt: number): void {
   r.camera.position.lerp(camTarget, k);
   r.camera.lookAt(r.camera.position.x, 0, r.camera.position.z - 0.001);
 
+  pos.y = 0;
   const counts = new Map<string, number>();
   for (const kind of r.pools.keys()) counts.set(kind, 0);
 
@@ -56,7 +61,7 @@ export function syncScene(ctx: GameWorld, r: Renderable, dt: number): void {
     if (i >= mesh.instanceMatrix.count) continue;
 
     q.setFromAxisAngle(up, Facing.angle[eid]);
-    pos.set(Position.x[eid], 0, Position.z[eid]);
+    smoothPosition(eid, blend, pos);
     scale.setScalar(Radius.r[eid]);
     m.compose(pos, q, scale);
     mesh.setMatrixAt(i, m);
@@ -73,7 +78,7 @@ export function syncScene(ctx: GameWorld, r: Renderable, dt: number): void {
   scale.setScalar(1);
   for (const eid of query(ctx.world, [ProjectileTag, Position])) {
     if (shotIndex >= r.shots.instanceMatrix.count) break;
-    pos.set(Position.x[eid], 0, Position.z[eid]);
+    smoothPosition(eid, blend, pos);
     m.compose(pos, q, scale);
     r.shots.setMatrixAt(shotIndex++, m);
   }
@@ -89,7 +94,7 @@ export function syncScene(ctx: GameWorld, r: Renderable, dt: number): void {
     const i = rockCounts.get(type.mesh) ?? 0;
     if (i >= mesh.instanceMatrix.count) continue;
     q.setFromAxisAngle(tumble, Facing.angle[eid]);
-    pos.set(Position.x[eid], 0, Position.z[eid]);
+    smoothPosition(eid, blend, pos);
     scale.setScalar(Radius.r[eid]);
     m.compose(pos, q, scale);
     mesh.setMatrixAt(i, m);
@@ -104,7 +109,8 @@ export function syncScene(ctx: GameWorld, r: Renderable, dt: number): void {
   q.identity();
   for (const eid of query(ctx.world, [OreTag, Position, Radius])) {
     if (oreIndex >= r.ore.instanceMatrix.count) break;
-    pos.set(Position.x[eid], 0.3, Position.z[eid]);
+    smoothPosition(eid, blend, pos);
+    pos.y = 0.3;
     scale.setScalar(Radius.r[eid]);
     m.compose(pos, q, scale);
     r.ore.setMatrixAt(oreIndex++, m);
@@ -117,9 +123,10 @@ export function syncScene(ctx: GameWorld, r: Renderable, dt: number): void {
     r.beamPos[0] = px;
     r.beamPos[1] = 0.35;
     r.beamPos[2] = pz;
-    r.beamPos[3] = Position.x[target];
+    smoothPosition(target, blend, pos);
+    r.beamPos[3] = pos.x;
     r.beamPos[4] = 0.35;
-    r.beamPos[5] = Position.z[target];
+    r.beamPos[5] = pos.z;
     const attr = r.beam.geometry.getAttribute('position');
     attr.needsUpdate = true;
     r.beam.visible = true;

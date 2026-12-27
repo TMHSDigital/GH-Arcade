@@ -14,6 +14,7 @@ import { keepScreenAwake } from '../../shared/wake-lock';
 import { upgradeById } from './content/upgrades';
 import { attachPlayerInput, createPadMenu, pickedUpgrade } from './player-input';
 import { createScene } from './render/scene';
+import { rememberPositions } from './render/smooth';
 import { snapCamera, syncScene } from './render/sync';
 import { pickDraft } from './sim/draft';
 import { resetInput } from './sim/input';
@@ -197,6 +198,7 @@ function start(): void {
   const step = (dt: number): void => {
     const before = ctx.run.oreLifetime;
     controls.read(ctx);
+    rememberPositions();
     stepWorld(ctx, dt);
     feedback();
     const { run } = ctx;
@@ -250,8 +252,8 @@ function start(): void {
       // One frame can hold several steps; the ones after a draft opens or the run ends are not played.
       if (mode === 'playing' && !ctx.run.draft) step(dt);
     },
-    (frame) => {
-      syncScene(ctx, view, frame);
+    (frame, blend) => {
+      syncScene(ctx, view, frame, blend);
       updateHud(ctx);
       view.renderer.render(view.scene, view.camera);
       hideLoader();
