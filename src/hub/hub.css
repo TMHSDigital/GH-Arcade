@@ -591,6 +591,7 @@ main {
   color: var(--muted);
   font-size: 13px;
 }
+.assist-scores { margin: 0 0 4px; color: var(--muted); font-size: 13px; }
 .top-scores strong { color: var(--yellow); font-weight: 500; }
 .top-scores span { font-size: 11px; }
 

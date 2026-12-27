@@ -1,9 +1,11 @@
 import Phaser from 'phaser';
 import { clearRecentUnlocks } from './achievements';
+import { announce } from './announce';
 import type { ArcadeControls } from './controls';
 import { isTouchDevice } from './device';
 import { markRunStart, notePlayedFrame } from './frame';
 import { type MenuItem, OptionMenu } from './menu';
+import { announcePause, PAUSE_REQUEST_EVENT } from './pause-events';
 import { hasEnded, restartDataFor, SCENE, setRestartData, toArcade } from './scenes';
 import {
   getSettings,
@@ -44,10 +46,6 @@ export interface PausePage {
   ): { objects: Phaser.GameObjects.GameObject[]; show(on: boolean): void };
 }
 
-/** Window events linking the page's on-screen pause button to the game. */
-export const PAUSE_REQUEST_EVENT = 'arcade:toggle-pause';
-export const PAUSE_STATE_EVENT = 'arcade:pause-state';
-
 /** Shown on the settings page while the game is slowed: a run played that way is an assisted one. */
 export const ASSIST_HINT = 'ASSIST RUNS SET NO RECORDS, DAILY RESULTS OR TROPHIES';
 
@@ -55,7 +53,7 @@ export const ASSIST_HINT = 'ASSIST RUNS SET NO RECORDS, DAILY RESULTS OR TROPHIE
 type Page = 'main' | 'settings' | 'touch' | 'extra' | 'none';
 
 /**
- * Standard pause and mute behaviour: P / Esc / Start (or the on-screen pause button) toggle pause,
+ * Standard pause and mute behavior: P / Esc / Start (or the on-screen pause button) toggle pause,
  * M / Back toggle mute, and the game pauses itself when the tab or window is hidden, loses focus,
  * or a gamepad disconnects.
  * Pausing freezes physics, tweens and timers and shows a menu: Resume, Restart, Settings, Main menu,
@@ -220,10 +218,10 @@ export class PauseController {
       scene.game.events.off(Phaser.Core.Events.HIDDEN, onBlur);
       window.removeEventListener(PAUSE_REQUEST_EVENT, onRequest);
       window.removeEventListener('gamepaddisconnected', onPadLost);
-      window.dispatchEvent(new CustomEvent(PAUSE_STATE_EVENT, { detail: { paused: false, available: false } }));
+      announcePause({ paused: false, available: false });
     });
     // Let the page's pause button know a pausable game is running.
-    window.dispatchEvent(new CustomEvent(PAUSE_STATE_EVENT, { detail: { paused: false, available: true } }));
+    announcePause({ paused: false, available: true });
   }
 
   /**
@@ -252,7 +250,7 @@ export class PauseController {
     this.overlay.setVisible(this.paused);
     // Always open on the main page, and switch both pages off when resuming.
     this.showPage(this.paused ? 'main' : 'none');
-    window.dispatchEvent(new CustomEvent(PAUSE_STATE_EVENT, { detail: { paused: this.paused, available: true } }));
+    announcePause({ paused: this.paused, available: true });
     this.opts.onChange?.(this.paused);
   }
 
@@ -262,6 +260,9 @@ export class PauseController {
     const settings = page === 'settings';
     const touch = page === 'touch';
     const extra = page === 'extra';
+    const title = touch ? 'TOUCH CONTROLS' : settings ? 'SETTINGS' : extra ? this.opts.page!.label : 'PAUSED';
+    // Before the menu below says which option it is on.
+    announce(page === 'none' ? 'RESUMED' : title);
     // Disable before enabling, so the newly shown page starts with a clean selection.
     if (!main) this.menu.setEnabled(false);
     if (!settings) this.settingsMenu.setEnabled(false);
@@ -279,7 +280,7 @@ export class PauseController {
       this.refreshTouch();
       this.touchMenu?.setEnabled(true);
     }
-    this.title.setText(touch ? 'TOUCH CONTROLS' : settings ? 'SETTINGS' : extra ? this.opts.page!.label : 'PAUSED');
+    this.title.setText(title);
     this.hint.setText(touch ? 'SIZE AND LAYOUT CHANGE WHEN THE GAME RESTARTS' : settings ? this.settingsHint() : extra ? '' : this.resumeHint);
   }
 

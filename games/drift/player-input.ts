@@ -1,15 +1,12 @@
 import * as THREE from 'three';
 import { keyCodeOf } from '../../shared/default-keys';
-import { PAD } from '../../shared/gamepad';
 import { getSettings, keyCodesFor, padButtonFor, type RebindableAction } from '../../shared/settings';
 import { EXTRA_CONTROLS } from './controls';
 import type { Renderable } from './render/scene';
 import { nearestEnemy } from './sim/aim';
 import { input } from './sim/input';
 import { Position, type GameWorld } from './sim/world';
-
-/** Keys that choose in a panel whatever the player's own Action key is. */
-const PANEL_KEYS = [13, 32];
+import { selectButtons, selectKeys, stepButtons } from './ui/panel-keys';
 
 /** Stick travel ignored around the center. */
 const DEAD_ZONE = 0.2;
@@ -19,11 +16,23 @@ const FIRE_ZONE = 0.4;
 const TOUCH_THROW = 56;
 
 interface Stick {
+  /** A faint ring where the finger went down, so the player can see the middle of the push. */
+  ring: HTMLElement;
   id: number;
   x0: number;
   y0: number;
   x: number;
   y: number;
+}
+
+/** Draws a stick's ring, as wide as a full push. */
+function drawRing(x: number, y: number): HTMLElement {
+  const ring = document.createElement('div');
+  ring.className = 'stick-ring';
+  const size = 2 * TOUCH_THROW * getSettings().touch.scale;
+  Object.assign(ring.style, { left: `${x}px`, top: `${y}px`, width: `${size}px`, height: `${size}px` });
+  document.body.append(ring);
+  return ring;
 }
 
 /** The first connected gamepad, if any. */
@@ -59,6 +68,14 @@ export function attachPlayerInput(canvas: HTMLCanvasElement, brakeButton: HTMLBu
   let aim: Stick | null = null;
   let touchBrake = false;
 
+  /** Lets go of the sticks that `ended` names, and takes their rings away. */
+  const dropSticks = (ended: (stick: Stick) => boolean): void => {
+    const gone = [move, aim].filter((stick) => stick !== null && ended(stick));
+    for (const stick of gone) stick?.ring.remove();
+    if (gone.includes(move)) move = null;
+    if (gone.includes(aim)) aim = null;
+  };
+
   const down = (action: RebindableAction): boolean => keyCodesFor(action).some((code) => held.has(code) && !spentKeys.has(code));
 
   // On the way down, so a key that chooses in a panel is already known as held when the panel acts on it.
@@ -79,7 +96,7 @@ export function attachPlayerInput(canvas: HTMLCanvasElement, brakeButton: HTMLBu
     held.clear();
     spentKeys.clear();
     mouseFires = false;
-    move = aim = null;
+    dropSticks(() => true);
   });
 
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -100,16 +117,15 @@ export function attachPlayerInput(canvas: HTMLCanvasElement, brakeButton: HTMLBu
       if (e.button === 0) mouseFires = true;
       return;
     }
-    const stick: Stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY };
+    const stick = (): Stick => ({ ring: drawRing(e.clientX, e.clientY), id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY });
     const left = e.clientX < window.innerWidth / 2;
-    if (left !== getSettings().touch.mirrored) move ??= stick;
-    else aim ??= stick;
+    if (left !== getSettings().touch.mirrored) move ??= stick();
+    else aim ??= stick();
     mouseAims = false;
   });
   const lift = (e: PointerEvent): void => {
     if (e.pointerType === 'mouse') mouseFires = false;
-    if (move?.id === e.pointerId) move = null;
-    if (aim?.id === e.pointerId) aim = null;
+    dropSticks((stick) => stick.id === e.pointerId);
   };
   window.addEventListener('pointerup', lift);
   window.addEventListener('pointercancel', lift);
@@ -183,9 +199,9 @@ export function attachPlayerInput(canvas: HTMLCanvasElement, brakeButton: HTMLBu
    * Anything else still held, such as thrust and fire through an upgrade draft, goes on working.
    */
   const release = (): void => {
-    for (const code of [...PANEL_KEYS, ...keyCodesFor('action')]) if (held.has(code)) spentKeys.add(code);
+    for (const code of selectKeys()) if (held.has(code)) spentKeys.add(code);
     const buttons = activePad()?.buttons ?? [];
-    for (const button of [PAD.a, padButtonFor('action')]) if (buttons[button]?.pressed) spentButtons.add(button);
+    for (const button of selectButtons()) if (buttons[button]?.pressed) spentButtons.add(button);
     touchBrake = false;
     input.firing = input.braking = false;
     input.thrustX = input.thrustZ = 0;
@@ -215,9 +231,9 @@ export function createPadMenu(): () => { move: number; select: boolean; pause: b
     const pressed = (button: number): boolean => pad?.buttons[button]?.pressed ?? false;
     const [x, y] = [pad?.axes[0] ?? 0, pad?.axes[1] ?? 0];
     const now = {
-      back: pressed(PAD.up) || pressed(PAD.left) || x < -0.5 || y < -0.5,
-      forward: pressed(PAD.down) || pressed(PAD.right) || x > 0.5 || y > 0.5,
-      select: pressed(PAD.a),
+      back: stepButtons(-1).some(pressed) || x < -0.5 || y < -0.5,
+      forward: stepButtons(1).some(pressed) || x > 0.5 || y > 0.5,
+      select: selectButtons().some(pressed),
       pause: pressed(padButtonFor('pause')),
       mute: pressed(padButtonFor('mute')),
     };

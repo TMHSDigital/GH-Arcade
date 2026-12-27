@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { haloTexture,markTexture, padTexture, rimTexture } from '../art';
-import { loadBests, recordModeScore, runDetail } from '../best';
+import { loadBests, recordModeScore, runDetail, shownBest } from '../best';
 import {
   CENTER_X,
   CENTER_Y,
@@ -25,7 +25,7 @@ import { beginInput, nextRound, press, type RunState, startRun, type Step, timeo
 import { padAt, padCenter } from '../layout';
 import { sequenceForRound } from '../sequence';
 import { litMs, perfectBudgetMs, playbackAt, stepMs } from '../timing';
-import { trophiesFor } from '../../../shared/achievements';
+import { getHighScore, trophiesFor } from '../../../shared/achievements';
 import { ArcadeControls } from '../../../shared/controls';
 import { frameMs } from '../../../shared/frame';
 import { PauseController } from '../../../shared/pause';
@@ -201,7 +201,7 @@ export class GameScene extends Phaser.Scene {
     else {
       this.add.text(CENTER_X, 12, this.rules.label, { ...HUD_LABEL_STYLE, color: hex(NEON.yellow) }).setOrigin(0.5, 0);
       // The mode's own best: Blitz pays double, so the arcade's single best could be out of a mode's reach.
-      const best = loadBests()[this.mode];
+      const best = shownBest(loadBests(), this.mode, getHighScore(GAME_ID));
       if (best > 0) this.add.text(CENTER_X, 28, `BEST ${best.toLocaleString()}`, HUD_LABEL_STYLE).setOrigin(0.5, 0);
     }
 
@@ -373,7 +373,7 @@ export class GameScene extends Phaser.Scene {
     });
     // A daily run is recorded as the day's result by the game-over screen, not as a Classic best.
     const { score, perfects } = this.tally;
-    const newBest = countsForModeBest(this.daily !== null) && recordModeScore(this.mode, score);
+    const newBest = countsForModeBest(this.daily !== null) && recordModeScore(this.mode, score, getHighScore(GAME_ID));
     const detail = runDetail(this.rules.label, newBest, this.run.round, perfects);
     endRun(this, { gameId: GAME_ID, score, detail, ...dailyOutcome(this.daily) }, GAME_OVER_DELAY_MS);
   }

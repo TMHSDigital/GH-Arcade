@@ -11,6 +11,7 @@ import { initDailyBanner } from './daily-banner';
 import { initDataPanel } from './data-panel';
 import { escapeHtml } from './html';
 import { initInstallPrompt } from './install';
+import { replaceKeepingFocus } from './keep-focus';
 import { initHubNavigation } from './navigation';
 import { initPadPanel } from './pad-bindings';
 import { initSettingsPanel } from './settings-panel';
@@ -42,6 +43,7 @@ const bestLabels: Record<string, BestLabel | undefined> = Object.fromEntries(GAM
 function card(game: GameEntry, isLastPlayed: boolean): HTMLLIElement {
   const li = document.createElement('li');
   li.className = 'card';
+  li.dataset.key = game.slug;
   li.style.setProperty('--accent', game.accent);
 
   const best = cardBest(getHighScore(game.slug), bestLabels[game.slug]);
@@ -87,7 +89,10 @@ function render(): void {
   const tagged = activeTag ? games.filter((g) => g.tags.includes(activeTag!)) : games;
   const visible = sorted(tagged.filter((g) => matchesSearch(g, searchInput.value)), sort, getStats);
   const last = lastPlayedSlug(games, getStats);
-  grid.replaceChildren(...visible.map((g) => card(g, g.slug === last)));
+  replaceKeepingFocus(
+    grid,
+    visible.map((g) => card(g, g.slug === last)),
+  );
   count.textContent = `(${visible.length})`;
   noMatch.hidden = visible.length > 0;
   showDailies();

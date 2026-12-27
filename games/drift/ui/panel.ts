@@ -1,13 +1,17 @@
+import { announce } from '../../../shared/announce';
+import { keyStep, selectKeys } from './panel-keys';
+
 /** One choice in a panel: a button, or a link when it has an address. */
 export interface PanelItem {
-  label: string;
+  /** A function for a label that shows a setting: refresh() asks it again. */
+  label: string | (() => string);
   /** A second line under the label. */
   detail?: string;
   /** A small note in the corner: the key that picks it, how many are fitted. */
   note?: string;
   href?: string;
-  /** Runs when the item is chosen. Returning a string changes the label, for a setting that steps through values. */
-  onSelect?: () => string | void;
+  /** Runs when the item is chosen. */
+  onSelect?: () => void;
 }
 
 export interface PanelContent {
@@ -23,6 +27,8 @@ export interface Panel {
   show: (content: PanelContent) => void;
   hide: () => void;
   isOpen: () => boolean;
+  /** Updates the labels that show a setting. */
+  refresh: () => void;
   /** Moves the focus by `step` items, wrapping at the ends. */
   move: (step: number) => void;
   /** Chooses the focused item, or the one at `index`. */
@@ -38,6 +44,7 @@ const OPEN_GUARD_MS = 250;
  */
 export function createPanel(root: HTMLElement): Panel {
   let openedAt = 0;
+  let refreshers: (() => void)[] = [];
   const items = (): HTMLElement[] => [...root.querySelectorAll<HTMLElement>('.panel-item')];
 
   const text = (tag: string, className: string, content: string): HTMLElement => {
@@ -50,14 +57,16 @@ export function createPanel(root: HTMLElement): Panel {
   const build = (item: PanelItem): HTMLElement => {
     const el = document.createElement(item.href ? 'a' : 'button');
     el.className = 'panel-item';
-    const label = text('span', 'panel-label', item.label);
+    const { label: name } = item;
+    const label = text('span', 'panel-label', typeof name === 'string' ? name : name());
+    if (typeof name !== 'string') refreshers.push(() => void (label.textContent = name()));
     if (el instanceof HTMLAnchorElement) el.href = item.href ?? '';
     else {
       el.type = 'button';
       el.addEventListener('click', () => {
         if (performance.now() - openedAt < OPEN_GUARD_MS) return;
-        const next = item.onSelect?.();
-        if (typeof next === 'string') label.textContent = next;
+        item.onSelect?.();
+        panel.refresh();
       });
     }
     if (item.note) el.append(text('span', 'panel-note', item.note));
@@ -68,22 +77,27 @@ export function createPanel(root: HTMLElement): Panel {
 
   const panel: Panel = {
     show(content) {
-      const title = text('h1', 'panel-title', content.title);
+      const title = text('h2', 'panel-title', content.title);
       title.id = 'panel-title';
       const list = document.createElement('div');
       list.className = 'panel-items';
+      refreshers = [];
       list.append(...content.items.map(build));
       root.className = content.layout ?? 'list';
       root.replaceChildren(title, ...(content.lines ?? []).map((line) => text('p', 'panel-line', line)), list);
       root.hidden = false;
+      // The dialog's name and the focused item are read out by themselves; the text between them is not.
+      for (const line of content.lines ?? []) announce(line);
       openedAt = performance.now();
       items()[0]?.focus();
     },
     hide() {
+      refreshers = [];
       root.hidden = true;
       root.replaceChildren();
     },
     isOpen: () => !root.hidden,
+    refresh: () => refreshers.forEach((update) => update()),
     move(step) {
       const all = items();
       if (all.length === 0) return;
@@ -101,11 +115,11 @@ export function createPanel(root: HTMLElement): Panel {
   // and again for a key still held from the fight.
   window.addEventListener('keydown', (e) => {
     if (!panel.isOpen()) return;
-    const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key];
-    if (step !== undefined) {
-      // An arrow still held from the fight must not spin through the cards.
+    const step = keyStep(e.keyCode);
+    if (step !== 0) {
+      // A direction still held from the fight must not spin through the cards.
       if (!e.repeat) panel.move(step);
-    } else if (e.key === 'Enter' || e.key === ' ') {
+    } else if (selectKeys().includes(e.keyCode)) {
       if (!e.repeat && root.contains(document.activeElement)) panel.select();
       else if (!root.contains(document.activeElement)) return;
     } else return;

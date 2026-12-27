@@ -1,8 +1,8 @@
+import { isTouchDevice } from './device';
 import { givePageKeysBack } from './page-keys';
-import { PAUSE_REQUEST_EVENT, PAUSE_STATE_EVENT } from './pause';
+import { PAUSE_REQUEST_EVENT, PAUSE_STATE_EVENT, type PauseState } from './pause-events';
 import { STORAGE_PREFIX } from './storage';
 import { toolbarStrip } from './toolbar-strip';
-import { isTouchDevice } from './touch';
 import { keepScreenAwake } from './wake-lock';
 
 export { hideLoader, showBootError } from './loader';
@@ -10,10 +10,12 @@ export { hideLoader, showBootError } from './loader';
 /**
  * Page-level controls around every game canvas (plain HTML, so they stay crisp and reachable on
  * any screen): a pause button for touch players, a fullscreen toggle, the loading indicator, and a
- * hint to turn phones sideways. It also keeps the screen awake while a run is in progress. `aspect` is the game's width divided by its height.
+ * hint to turn phones sideways. It also keeps the screen awake while a run is in progress. `aspect` is the game's width divided by its height;
+ * leave it out for a game that fills the window whatever its shape, which needs no room made and no hint.
+ * No Phaser here: the game is told and heard through the events in shared/pause-events.ts.
  */
-export function initGameChrome(aspect: number): void {
-  keepToolbarClear(aspect);
+export function initGameChrome(aspect?: number): void {
+  if (aspect !== undefined) keepToolbarClear(aspect);
   givePageKeysBack();
 
   const bar = document.createElement('div');
@@ -26,7 +28,7 @@ export function initGameChrome(aspect: number): void {
     pause.blur(); // so Space in the game doesn't re-press the button
   });
   window.addEventListener(PAUSE_STATE_EVENT, (e) => {
-    const { paused, available } = (e as CustomEvent<{ paused: boolean; available: boolean }>).detail;
+    const { paused, available } = (e as CustomEvent<PauseState>).detail;
     pause.hidden = !available;
     pause.textContent = paused ? 'Resume' : 'Pause';
     pause.setAttribute('aria-label', paused ? 'Resume the game' : 'Pause the game');
@@ -57,7 +59,7 @@ export function initGameChrome(aspect: number): void {
   }
   document.body.append(bar);
 
-  if (isTouchDevice()) initRotateHint();
+  if (aspect !== undefined && isTouchDevice()) initRotateHint();
 }
 
 /** Moves the game down a little in windows where the page buttons would otherwise cover its corners. */

@@ -48,10 +48,12 @@ let now: number;
 let panel: Panel;
 let chosen: string[];
 
+const CODES: Record<string, number> = { ' ': 32, Enter: 13, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 };
+
 /** Presses a key; true when the panel kept it from the browser. */
 function key(name: string, more: object = {}): boolean {
   const preventDefault = vi.fn();
-  onKeyDown({ key: name, repeat: false, preventDefault, ...more });
+  onKeyDown({ key: name, keyCode: CODES[name] ?? name.charCodeAt(0), repeat: false, preventDefault, ...more });
   return preventDefault.mock.calls.length > 0;
 }
 
@@ -102,7 +104,7 @@ describe('the panel', () => {
     panel.select(2);
     expect(chosen).toEqual(['three']);
     let on = true;
-    panel.show({ title: 'Paused', items: [{ label: 'Sound: on', onSelect: () => ((on = !on), `Sound: ${on ? 'on' : 'off'}`) }] });
+    panel.show({ title: 'Paused', items: [{ label: () => `Sound: ${on ? 'on' : 'off'}`, onSelect: () => void (on = !on) }] });
     now += 1000;
     panel.select();
     expect(focused()).toBe('Sound: off');

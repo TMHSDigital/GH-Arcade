@@ -111,3 +111,28 @@ describe('README project layout', () => {
     expect(missing).toEqual([]);
   });
 });
+
+describe('README counts', () => {
+  const readme = readFileSync(resolve(gamesDir, '..', 'README.md'), 'utf8');
+  // As above, a game counts once it has its thumbnail.
+  const listed = games.filter((g) => g.thumbnail);
+  const daily = listed.filter((g) => g.tags.includes('daily')).length;
+  const trophies = TROPHIES.filter((t) => t.game === 'arcade' || listed.some((g) => g.slug === t.game)).length;
+  const words = (n: number) => {
+    const small = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+    const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+    const text = n < 20 ? small[n] : [tens[Math.floor(n / 10)], small[n % 10]].filter(Boolean).join('-');
+    return text[0].toUpperCase() + text.slice(1);
+  };
+
+  it.each([
+    ['the badge', `badge/games-${listed.length}-`],
+    ['the summary line', `<b>${listed.length} games</b> · <b>${daily}</b> with a daily challenge`],
+    ['the trophies in the summary line', `<b>${trophies}</b> trophies to earn`],
+    ['the daily challenges row', `| ${words(daily)} games have a Daily mode`],
+    ['the trophies row', `| ${trophies} trophies across the arcade`],
+    ['the roadmap', `[${words(listed.length)} games](#games)`],
+  ])('are right in %s', (_place, text) => {
+    expect(readme).toContain(text);
+  });
+});

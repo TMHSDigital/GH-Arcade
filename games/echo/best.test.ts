@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { loadBests, MODE_BEST_KEY, parseBests, recordModeScore, runDetail, withScore } from './best';
+import { loadBests, MODE_BEST_KEY, parseBests, recordModeScore, runDetail, shownBest, withScore } from './best';
 import { BEST_KEYS, SAVE_KEYS } from './trophies';
 import { installMemoryStorage } from '../../shared/test-utils';
 
@@ -14,24 +14,34 @@ describe('best per mode', () => {
 
   it('keeps a best for each mode, so a Blitz score never stands as the Classic best', () => {
     const start = { classic: 500, blitz: 0 };
-    const blitz = withScore(start, 'blitz', 2000);
+    const blitz = withScore(start, 'blitz', 2000, 0);
     expect(blitz).toEqual({ bests: { classic: 500, blitz: 2000 }, isBest: true });
-    expect(withScore(blitz.bests, 'classic', 600)).toEqual({ bests: { classic: 600, blitz: 2000 }, isBest: true });
+    expect(withScore(blitz.bests, 'classic', 600, 0)).toEqual({ bests: { classic: 600, blitz: 2000 }, isBest: true });
   });
 
   it('leaves the bests alone for a score that does not beat the mode', () => {
     const bests = { classic: 500, blitz: 2000 };
-    expect(withScore(bests, 'classic', 500)).toEqual({ bests, isBest: false });
-    expect(withScore(bests, 'blitz', 1999)).toEqual({ bests, isBest: false });
-    expect(withScore({ classic: 0, blitz: 0 }, 'classic', 0).isBest).toBe(false);
+    expect(withScore(bests, 'classic', 500, 0)).toEqual({ bests, isBest: false });
+    expect(withScore(bests, 'blitz', 1999, 0)).toEqual({ bests, isBest: false });
+    expect(withScore({ classic: 0, blitz: 0 }, 'classic', 0, 0).isBest).toBe(false);
+  });
+
+  it('does not call the first run after an update a new best unless it beats the arcade best', () => {
+    const none = { classic: 0, blitz: 0 };
+    expect(withScore(none, 'classic', 900, 5000)).toEqual({ bests: { classic: 900, blitz: 0 }, isBest: false });
+    expect(withScore(none, 'classic', 5001, 5000).isBest).toBe(true);
+    // From then on the mode has a best of its own.
+    expect(withScore({ classic: 900, blitz: 0 }, 'classic', 1000, 5000).isBest).toBe(true);
+    expect(shownBest(none, 'classic', 5000)).toBe(5000);
+    expect(shownBest({ classic: 900, blitz: 0 }, 'classic', 5000)).toBe(900);
   });
 
   it('saves a new best and reads it back', () => {
     const storage = installMemoryStorage();
     expect(loadBests()).toEqual({ classic: 0, blitz: 0 });
-    expect(recordModeScore('blitz', 1200)).toBe(true);
-    expect(recordModeScore('blitz', 800)).toBe(false);
-    expect(recordModeScore('classic', 300)).toBe(true);
+    expect(recordModeScore('blitz', 1200, 0)).toBe(true);
+    expect(recordModeScore('blitz', 800, 0)).toBe(false);
+    expect(recordModeScore('classic', 300, 0)).toBe(true);
     expect(loadBests()).toEqual({ classic: 300, blitz: 1200 });
     expect(JSON.parse(storage.data.get(`gh-arcade:${MODE_BEST_KEY}`) ?? 'null')).toEqual({ classic: 300, blitz: 1200 });
   });

@@ -147,15 +147,15 @@ describe('the saved custom level', () => {
 
   it('is listed for backups, and is not a best score', () => {
     expect(CUSTOM_LEVEL_KEY).toBe('breakout:custom-level');
-    expect(manifest.SAVE_KEYS[CUSTOM_LEVEL_KEY]).toBe('higher');
+    expect(manifest.SAVE_KEYS[CUSTOM_LEVEL_KEY]).toBe('device');
     expect(Object.keys(manifest)).not.toContain('BEST_KEYS');
   });
 
-  it('is carried by a backup, and a merge keeps the tougher brick of each cell', () => {
-    const storage = installMemoryStorage();
+  it('is carried by a backup, and a merge keeps the level drawn on this device', () => {
     const there = emptyGrid();
     there[0][0] = 1;
     there[0][1] = 3;
+    installMemoryStorage();
     saveCustomGrid(there);
     const backup = exportBackup();
     expect(backup.data[CUSTOM_LEVEL_KEY]).toEqual({ '0:0': 1, '0:1': 3 });
@@ -165,11 +165,11 @@ describe('the saved custom level', () => {
     here[5][5] = 1;
     saveCustomGrid(here);
     expect(mergeBackup(backup).ok).toBe(true);
-    expect(JSON.parse(storage.data.get(`gh-arcade:${CUSTOM_LEVEL_KEY}`)!)).toEqual({ '0:0': 2, '0:1': 3, '5:5': 1 });
-    const merged = emptyGrid();
-    merged[0][0] = 2;
-    merged[0][1] = 3;
-    merged[5][5] = 1;
-    expect(loadCustomGrid()).toEqual(merged);
+    expect(loadCustomGrid()).toEqual(here);
+
+    // Nothing drawn on this device: the level comes from the backup.
+    installMemoryStorage();
+    expect(mergeBackup(backup).ok).toBe(true);
+    expect(loadCustomGrid()).toEqual(there);
   });
 });

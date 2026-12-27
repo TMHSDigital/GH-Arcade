@@ -1,13 +1,14 @@
 import Phaser from 'phaser';
-import { clearRecentUnlocks, drainRecentUnlocks, getHighScore, recordDailyPlay, recordRun, TOP_SIZE, type Trophy } from './achievements';
+import { clearRecentUnlocks, getAssistScores, getHighScore, recordDailyPlay, TOP_SIZE, type Trophy } from './achievements';
+import { announce } from './announce';
 import { ArcadeControls } from './controls';
 import { markRunStart, runAssisted } from './frame';
 import { OptionMenu } from './menu';
 import { modeIndex, modeQuery, withoutDay } from './modes';
 import { DAILY_MODE_LABEL, dailyResult, pastDailyLine, playedDaily, takeLinkedDayPlayed } from './rng';
+import { finishAssistedRun, finishRun } from './run-record';
 import { playNotes, SUCCESS_NOTES } from './sfx';
 import { keyLabel } from './settings';
-import { requestPersistence } from './storage';
 import { canShare, resultText, shareResult } from './share';
 import { openSharePanel } from './share-panel';
 import { showToast } from './toast';
@@ -47,6 +48,11 @@ export interface MenuOptions {
   lobby?: (scene: Phaser.Scene, gameId: string, controls: ArcadeControls, modes: OptionMenu) => ((data: object) => boolean) | undefined;
 }
 
+/** What starts a run where there is nothing to choose. */
+function startPrompt(): string {
+  return isTouchDevice() ? 'TAP TO START' : `CLICK OR PRESS ${keyLabel('action', true)}`;
+}
+
 /**
  * Draws the standard menu (title, best score, blinking prompt, help text) and starts the game
  * on click, tap, Space, Enter or any gamepad button. Draw any background decoration before calling this.
@@ -62,8 +68,13 @@ export function buildMenu(scene: Phaser.Scene, opts: MenuOptions): void {
   neonText(scene, width / 2, 170, top, 56, c1);
   neonText(scene, width / 2, 240, bottom, 56, c2);
 
+  announce(`${top} ${bottom}`);
   const best = getHighScore(opts.gameId);
-  if (best > 0) neonText(scene, width / 2, 320, `BEST ${best.toLocaleString()}`, 16, NEON.yellow);
+  if (best > 0) {
+    const line = `BEST ${best.toLocaleString()}`;
+    neonText(scene, width / 2, 320, line, 16, NEON.yellow);
+    announce(line);
+  }
 
   scene.add
     .text(width / 2, height - 60, opts.help, {
@@ -108,27 +119,13 @@ export function buildMenu(scene: Phaser.Scene, opts: MenuOptions): void {
     const ready = opts.lobby?.(scene, opts.gameId, controls, menu);
     return;
   }
-  blinkingPrompt(scene, width / 2, 410, isTouchDevice() ? 'TAP TO START' : `CLICK OR PRESS ${keyLabel('action', true)}`);
+  const prompt = startPrompt();
+  blinkingPrompt(scene, width / 2, 410, prompt);
+  announce(prompt);
   onStart(scene, () => fadeToScene(scene, startScene, opts.startData ?? {}));
 }
 
-/**
- * Records a finished run: counts the play, keeps the score if it is a new best or makes the game's
- * top scores (`rank` is its place there, or 0), and returns the trophies earned during the run.
- * Leave `score` out for matches that have none (two-player versus); the play still counts but
- * cannot be a record.
- */
-export function finishRun(gameId: string, score?: number): { isRecord: boolean; rank: number; earned: Trophy[] } {
-  // A run slowed by the speed assist sets no record and counts for nothing (see runAssisted in frame.ts).
-  if (runAssisted()) {
-    clearRecentUnlocks();
-    return { isRecord: false, rank: 0, earned: [] };
-  }
-  const { isRecord, rank } = recordRun(gameId, score);
-  // There is now progress worth keeping: ask the browser not to clear it (once per device).
-  requestPersistence();
-  return { isRecord: isRecord && score !== undefined, rank: score === undefined ? 0 : rank, earned: drainRecentUnlocks() };
-}
+export { finishRun };
 
 /** What the game-over screen says in place of a run's own detail line when the speed assist was on. */
 export const ASSIST_LINE = 'ASSIST RUN: NO RECORDS';
@@ -141,10 +138,7 @@ export const ASSIST_LINE = 'ASSIST RUN: NO RECORDS';
  */
 export function recordGameOver(data: GameOverData): { isRecord: boolean; rank: number; earned: Trophy[]; detail?: string } {
   // The assist mark is read when the run ends (endRun); by now the game-over screen has reset it.
-  if (data.assisted) {
-    clearRecentUnlocks();
-    return { isRecord: false, rank: 0, earned: [], detail: ASSIST_LINE };
-  }
+  if (data.assisted) return { ...finishAssistedRun(data.gameId, data.score), detail: ASSIST_LINE };
   let detail = data.detail;
   if (data.daily && data.dailyPast) detail = pastDailyLine(data.daily);
   else if (data.daily) {
@@ -222,10 +216,14 @@ function endTurn(scene: Phaser.Scene, turn: Turn, run: GameOverData): void {
   scene.add.rectangle(0, 0, width, height, NEON.bg, 0.8).setOrigin(0).setDepth(40);
   neonText(scene, width / 2, 200, `PLAYER 1  ${run.score.toLocaleString()}`, 28, TURN_COLORS[1]).setDepth(41);
   neonText(scene, width / 2, 280, 'PLAYER 2 READY', 36, TURN_COLORS[2]).setDepth(41);
+  announce(`PLAYER 1, ${run.score.toLocaleString()}`);
+  announce('PLAYER 2 READY');
   const next = secondTurnData(run.restartData ?? {}, run.score);
   // Short delay so the input that ended the run doesn't start the next one before the device has changed hands.
   scene.time.delayedCall(700, () => {
-    blinkingPrompt(scene, width / 2, 400, isTouchDevice() ? 'TAP TO START' : `CLICK OR PRESS ${keyLabel('action', true)}`).setDepth(41);
+    const prompt = startPrompt();
+    blinkingPrompt(scene, width / 2, 400, prompt).setDepth(41);
+    announce(prompt);
     onStart(scene, () => fadeToScene(scene, scene.scene.key, next));
   });
 }
@@ -250,6 +248,8 @@ export interface MatchResultOptions {
   tally: string;
   /** Data the Game scene is restarted with for a rematch. */
   rematchData: object;
+  /** Pass false to leave out the winner's jingle, for a run that ended in a loss. */
+  jingle?: boolean;
 }
 
 /**
@@ -268,7 +268,8 @@ export function showMatchResult(
   neonText(scene, width / 2, 200, opts.title, 36, opts.color).setDepth(41);
   neonText(scene, width / 2, 270, opts.tally, 28, NEON.white).setDepth(41);
   if (earned.length) neonText(scene, width / 2, 330, trophyLine(earned), 11, NEON.green).setDepth(41);
-  playNotes(scene, SUCCESS_NOTES, { stepMs: 110, duration: 0.18, type: 'triangle', volume: 0.09 });
+  for (const line of [opts.title, opts.tally, ...(earned.length ? [trophyLine(earned)] : [])]) announce(line);
+  if (opts.jingle !== false) playNotes(scene, SUCCESS_NOTES, { stepMs: 110, duration: 0.18, type: 'triangle', volume: 0.09 });
   // Short delay so the input that ended the match doesn't instantly pick an option.
   scene.time.delayedCall(700, () => {
     let chosen = false;
@@ -329,17 +330,24 @@ export class ArcadeGameOverScene extends Phaser.Scene {
     neonText(this, width / 2, 130, 'GAME OVER', 48, NEON.pink);
     neonText(this, width / 2, 220, data.score.toLocaleString(), 40, NEON.cyan);
     if (detail) neonText(this, width / 2, 270, detail, 14, NEON.white);
+    for (const line of ['GAME OVER', `SCORE ${data.score.toLocaleString()}`, ...(detail ? [detail] : [])]) announce(line);
 
     if (isRecord) {
       const record = neonText(this, width / 2, 315, 'NEW HIGH SCORE!', 18, NEON.yellow);
+      announce('NEW HIGH SCORE');
       this.tweens.add({ targets: record, scale: 1.15, duration: 400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     } else {
       // Not a record, but a run that made the game's top scores still gets a mention.
       const placed = rank > 1 ? `NO. ${rank} IN YOUR TOP ${TOP_SIZE}   ` : '';
-      neonText(this, width / 2, 315, `${placed}BEST ${getHighScore(data.gameId).toLocaleString()}`, 14, NEON.yellow);
+      const best = data.assisted ? `ASSIST BEST ${(getAssistScores(data.gameId)[0]?.score ?? 0).toLocaleString()}` : `${placed}BEST ${getHighScore(data.gameId).toLocaleString()}`;
+      neonText(this, width / 2, 315, best, 14, NEON.yellow);
+      announce(best);
     }
 
-    if (earned.length) neonText(this, width / 2, 365, trophyLine(earned), 11, NEON.green);
+    if (earned.length) {
+      neonText(this, width / 2, 365, trophyLine(earned), 11, NEON.green);
+      announce(trophyLine(earned));
+    }
 
     // Short delay so the input that ended the run doesn't instantly pick an option.
     this.time.delayedCall(600, () => {
