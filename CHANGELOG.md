@@ -22,6 +22,7 @@ Notable changes to GH Arcade, newest first. The site deploys from `main` on ever
 - Drift Rig: Counterweight says what it does, the hauler is drawn at the size it can be hit, and the pause menu's Sound label follows the mute key. A small mark shows when the sound is off.
 - Screen readers: every game page has a heading, a main landmark and a named canvas, and the menus, the pause menu and the results are read out.
 - Hub: the keyboard keeps its place after a key or gamepad button is changed and when the cards are redrawn.
+- Neon Crates: restoring a backup keeps the level you pasted last.
 
 ## 2026-12-25
 

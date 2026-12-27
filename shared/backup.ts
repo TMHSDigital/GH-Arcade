@@ -47,8 +47,9 @@ function savedKeys(): string[] {
     const key = localStorage.key(i);
     if (key?.startsWith(PREFIX)) keys.push(key.slice(PREFIX.length));
   }
-  // What this browser was asked or told stays with the browser: it is not exported, and a restore keeps it.
-  return keys.filter((key) => !DEVICE_KEYS.includes(key)).sort();
+  // What this browser was asked or told stays with the browser, and so does what a game keeps out of
+  // backups on purpose (the Crates level pasted last): neither is exported, and a restore keeps both.
+  return keys.filter((key) => isCarried(key) && !DEVICE_KEYS.includes(key)).sort();
 }
 
 /** Collects everything saved on this device into one object that can be written to a file. */
@@ -71,8 +72,14 @@ export function exportBackup(): Backup {
   return { app: APP, version: BACKUP_VERSION, exportedAt: new Date().toISOString(), data };
 }
 
+/** Whether backups carry a key at all, whatever its value. */
+function isCarried(key: string): boolean {
+  return HIGH_SCORE.test(key) || DAILY_SCORE.test(key) || DAILY_RECORD.test(key) || isGameKey(key) || ['settings', 'trophies', 'hub:sort', 'hub:tag', 'hub:ios-install-hint'].includes(key);
+}
+
 /** Why a value is not acceptable for its key, or null if it is fine. */
 function problemWith(key: string, value: unknown): string | null {
+  if (!isCarried(key)) return `"${key}" is not something the arcade saves`;
   // Best scores were once saved per game under "<slug>:highscore". Backups from then still restore;
   // the stats module folds those keys into the trophies save on the next load.
   if (HIGH_SCORE.test(key) || DAILY_SCORE.test(key)) {
@@ -84,8 +91,8 @@ function problemWith(key: string, value: unknown): string | null {
   if (key === 'hub:sort') return typeof value === 'string' ? null : `"${key}" is not text`;
   // The hub's tag filter: a tag, or null for "All".
   if (key === 'hub:tag') return typeof value === 'string' || value === null ? null : `"${key}" is not a tag`;
-  if (key === 'hub:ios-install-hint') return typeof value === 'boolean' ? null : `"${key}" is not true or false`;
-  return `"${key}" is not something the arcade saves`;
+  // hub:ios-install-hint
+  return typeof value === 'boolean' ? null : `"${key}" is not true or false`;
 }
 
 /** A failed import leaves saved data as it was, unless `changed` says the writes could not be undone. */

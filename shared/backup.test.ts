@@ -161,6 +161,19 @@ describe('exportBackup and stray keys', () => {
   });
 });
 
+describe('keys that backups leave out', () => {
+  it('stay on the device through a restore', () => {
+    installMemoryStorage();
+    const own = JSON.stringify({ text: '#@$.#' });
+    localStorage.setItem('gh-arcade:crates:custom', own);
+    localStorage.setItem('gh-arcade:crates:best', JSON.stringify({ First: 9 }));
+    const backup = exportBackup();
+    expect(backup.data).toEqual({ 'crates:best': { First: 9 } });
+    expect(importBackup(backup)).toEqual({ ok: true, keys: 1 });
+    expect(localStorage.getItem('gh-arcade:crates:custom')).toBe(own);
+  });
+});
+
 describe('mergeBackup', () => {
   const trophies = (storage: { data: Map<string, string> }) => JSON.parse(storage.data.get('gh-arcade:trophies')!);
 
