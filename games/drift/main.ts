@@ -7,7 +7,7 @@ import { isTouchDevice } from '../../shared/device';
 import { markRunStart, notePlayedFrame, runAssisted, simDelta } from '../../shared/frame';
 import { announcePause, PAUSE_REQUEST_EVENT } from '../../shared/pause-events';
 import { finishRun } from '../../shared/run-record';
-import { getSettings, helpKeys, keyCodesFor, keyLabel, nextGameSpeed, updateSettings } from '../../shared/settings';
+import { getSettings, helpKeys, keyCodesFor, keyLabel, nextGameSpeed, onSettingsChange, updateSettings } from '../../shared/settings';
 import { isMuted, setMuted, tone } from '../../shared/sfx';
 import { upgradeById } from './content/upgrades';
 import { attachPlayerInput, createPadMenu, pickedUpgrade } from './player-input';
@@ -85,6 +85,13 @@ function start(): void {
 
   const arcade: PanelItem = { label: 'Arcade', href: ARCADE };
 
+  /** Shown during a run while the sound is off, as in the other games. */
+  const mutedMark = document.getElementById('muted') as HTMLElement;
+  const showMuted = (): void => {
+    mutedMark.hidden = !isMuted();
+    mutedMark.textContent = `Muted (${keyLabel('mute', true)})`;
+  };
+
   /** The best run so far, once there is one. */
   const bestLine = (): string[] => (getHighScore(GAME) > 0 ? [`Best: ${getHighScore(GAME)} ore`] : []);
 
@@ -145,20 +152,8 @@ function start(): void {
       items: [
         { label: 'Resume', onSelect: resume },
         { label: 'Restart', onSelect: play },
-        {
-          label: soundLabel(),
-          onSelect: () => {
-            setMuted(!isMuted());
-            return soundLabel();
-          },
-        },
-        {
-          label: speedLabel(),
-          onSelect: () => {
-            updateSettings({ gameSpeed: nextGameSpeed(getSettings().gameSpeed) });
-            return speedLabel();
-          },
-        },
+        { label: soundLabel, onSelect: () => setMuted(!isMuted()) },
+        { label: speedLabel, onSelect: () => void updateSettings({ gameSpeed: nextGameSpeed(getSettings().gameSpeed) }) },
         arcade,
       ],
     });
@@ -215,6 +210,12 @@ function start(): void {
   window.addEventListener(PAUSE_REQUEST_EVENT, togglePause);
 
   followGameSpeed();
+  // The mute key and button work while paused as well, so the labels follow the settings themselves.
+  onSettingsChange(() => {
+    panel.refresh();
+    showMuted();
+  });
+  showMuted();
 
   showMenu();
   // Handy for debugging and automated tests in `npm run dev`; stripped from production builds.

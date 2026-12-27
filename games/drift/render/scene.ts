@@ -26,12 +26,13 @@ export interface Renderable {
   cameraHeight: number;
 }
 
-function enemyGeometry(kind: string): THREE.BufferGeometry {
+/** Each shape reaches no further than about 1 from its middle: it is drawn scaled by the radius it is hit at. */
+export function enemyGeometry(kind: string): THREE.BufferGeometry {
   switch (kind) {
     case 'pod':
       return new THREE.OctahedronGeometry(1, 0);
     case 'hauler':
-      return new THREE.BoxGeometry(2.6, 1.2, 3.6);
+      return new THREE.BoxGeometry(1.45, 0.7, 2);
     default:
       return new THREE.TetrahedronGeometry(1.1, 0);
   }

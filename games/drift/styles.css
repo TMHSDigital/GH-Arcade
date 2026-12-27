@@ -44,6 +44,8 @@
 
 .hud-center { display: grid; gap: 0.45rem; }
 .hud-center .readout { justify-content: center; }
+#muted { text-align: center; }
+#muted[hidden] { display: none; }
 #hud > .readout:last-child { justify-self: end; }
 
 .readout-value {

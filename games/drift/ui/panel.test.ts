@@ -104,7 +104,7 @@ describe('the panel', () => {
     panel.select(2);
     expect(chosen).toEqual(['three']);
     let on = true;
-    panel.show({ title: 'Paused', items: [{ label: 'Sound: on', onSelect: () => ((on = !on), `Sound: ${on ? 'on' : 'off'}`) }] });
+    panel.show({ title: 'Paused', items: [{ label: () => `Sound: ${on ? 'on' : 'off'}`, onSelect: () => void (on = !on) }] });
     now += 1000;
     panel.select();
     expect(focused()).toBe('Sound: off');
