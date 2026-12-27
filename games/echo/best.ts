@@ -1,3 +1,4 @@
+import { countsAsRecord } from '../../shared/frame';
 import type { ModeName } from './config';
 import { isRecord, loadJSON, savedNumber, saveJSON } from '../../shared/storage';
 
@@ -30,6 +31,7 @@ export function loadBests(): ModeBests {
 
 /** Saves the run's score if it beats the mode's best. Returns true for a new best. */
 export function recordModeScore(mode: ModeName, score: number): boolean {
+  if (!countsAsRecord()) return false;
   const { bests, isBest } = withScore(loadBests(), mode, score);
   if (isBest) saveJSON(MODE_BEST_KEY, bests);
   return isBest;

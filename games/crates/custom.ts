@@ -1,3 +1,4 @@
+import { countsAsRecord } from '../../shared/frame';
 import { CUSTOM_BEST_KEY, CUSTOM_KEY } from './config';
 import { type Level, parseLevel } from './rules';
 import { isRecord, loadJSON, savedNumber, saveJSON } from '../../shared/storage';
@@ -158,7 +159,7 @@ export function loadCustomBests(): CustomBests {
  */
 export function recordCustomSolve(bests: CustomBests, id: string, moves: number): { bests: CustomBests; improved: boolean } {
   const best = bests[id];
-  if (best !== undefined && best <= moves) return { bests, improved: false };
+  if (!countsAsRecord() || (best !== undefined && best <= moves)) return { bests, improved: false };
   const next = { ...bests };
   const ids = Object.keys(next);
   if (best === undefined && ids.length >= CUSTOM_MAX_BESTS) delete next[ids[0]];

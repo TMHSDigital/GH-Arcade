@@ -1,3 +1,5 @@
+import { isTurnRun } from './turns';
+
 /**
  * The longest frame a game simulates, in milliseconds. A frame that took longer (a stalled tab, a
  * slow phone, a debugger pause) is played as if it took this long, so nothing jumps through a wall
@@ -64,6 +66,15 @@ export function markRunStart(): void {
  */
 export function runAssisted(): boolean {
   return assisted;
+}
+
+/**
+ * Whether the current run may change a record the game keeps for itself (a best per mode, a best
+ * time, a streak): not when it was slowed by the speed assist, nor in a two-player TURNS run. The
+ * shared records check this on their own; a game that saves its own bests asks here first.
+ */
+export function countsAsRecord(): boolean {
+  return !assisted && !isTurnRun();
 }
 
 /** The longest frame a scored clock counts, in milliseconds: enough to absorb a wake from sleep, no more. */
