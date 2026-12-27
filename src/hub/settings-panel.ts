@@ -21,6 +21,7 @@ import {
 } from '../../shared/settings';
 
 import { ACTION_NAMES, keyAssignMessage, seatKeyAssignMessage, seatUseName } from './binding-decisions';
+import { replaceKeepingFocus } from './keep-focus';
 
 /** Friendly label for a pressed key: "Space", arrows as symbols, letters uppercase. */
 function keyLabel(e: KeyboardEvent): string {
@@ -34,6 +35,7 @@ function keyLabel(e: KeyboardEvent): string {
 /** One row of a bindings table: the action, its key, Change, and Default once it has a custom key. */
 function bindingRow(name: string, label: string, custom: boolean, onChange: (button: HTMLButtonElement) => void, onDefault: () => void): HTMLTableRowElement {
   const row = document.createElement('tr');
+  row.dataset.key = name;
   row.innerHTML = `<th scope="row">${name}</th><td><kbd class="${custom ? 'custom' : ''}"></kbd></td><td><button type="button" class="rebind">Change</button>${custom ? ' <button type="button" class="rebind default">Default</button>' : ''}</td>`;
   row.querySelector('kbd')!.textContent = label;
   const button = row.querySelector<HTMLButtonElement>('.rebind')!;
@@ -89,8 +91,9 @@ export function initSettingsPanel(): void {
       }),
     );
     document.documentElement.classList.toggle('reduced-motion', s.reducedMotion);
-    bindingList.replaceChildren(
-      ...REBINDABLE.map((action) => {
+    replaceKeepingFocus(
+      bindingList,
+      REBINDABLE.map((action) => {
         const custom = s.bindings[action];
         return bindingRow(
           ACTION_NAMES[action],
@@ -102,8 +105,9 @@ export function initSettingsPanel(): void {
       }),
     );
     for (const seat of SEATS) {
-      seatLists[seat].replaceChildren(
-        ...SEAT_ACTIONS.map((action) => {
+      replaceKeepingFocus(
+        seatLists[seat],
+        SEAT_ACTIONS.map((action) => {
           const custom = s.seatBindings[seat]?.[action];
           return bindingRow(
             ACTION_NAMES[action],

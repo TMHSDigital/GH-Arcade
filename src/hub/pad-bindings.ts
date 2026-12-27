@@ -9,6 +9,7 @@ import {
   updateSettings,
 } from '../../shared/settings';
 import { ACTION_NAMES, nextPadPress, padAssignMessage } from './binding-decisions';
+import { replaceKeepingFocus } from './keep-focus';
 
 /**
  * Wires up the "Gamepad controls" section of the settings dialog: each action shows its gamepad
@@ -41,9 +42,11 @@ export function initPadPanel(): void {
 
   const render = () => {
     const custom = getSettings().padBindings;
-    list.replaceChildren(
-      ...REBINDABLE.map((action) => {
+    replaceKeepingFocus(
+      list,
+      REBINDABLE.map((action) => {
         const row = document.createElement('tr');
+        row.dataset.key = action;
         const own = custom[action] !== undefined;
         const waiting = listening?.action === action;
         row.innerHTML = `<th scope="row">${ACTION_NAMES[action]}</th><td><kbd class="${own ? 'custom' : ''}"></kbd></td><td><button type="button" class="rebind${waiting ? ' listening' : ''}">${waiting ? 'Press a button' : 'Change'}</button>${own ? ' <button type="button" class="rebind default">Default</button>' : ''}</td>`;

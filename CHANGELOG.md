@@ -21,6 +21,7 @@ Notable changes to GH Arcade, newest first. The site deploys from `main` on ever
 - Drift Rig: its menus follow your own keys and gamepad buttons, the Brake button follows the touch button size, each finger's stick shows where it started, and the colorblind palette works. Haulers no longer have the color of ore.
 - Drift Rig: Counterweight says what it does, the hauler is drawn at the size it can be hit, and the pause menu's Sound label follows the mute key. A small mark shows when the sound is off.
 - Screen readers: every game page has a heading, a main landmark and a named canvas, and the menus, the pause menu and the results are read out.
+- Hub: the keyboard keeps its place after a key or gamepad button is changed and when the cards are redrawn.
 
 ## 2026-12-25
 
