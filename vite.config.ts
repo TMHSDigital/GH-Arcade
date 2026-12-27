@@ -3,6 +3,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { readdirSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { BASE, gamePages } from './build/game-pages.ts';
+import { licenses } from './build/licenses.ts';
 import { PHONE_PAGE, phonePage } from './build/phone-page.ts';
 import { thumbnailVersions } from './build/thumbnails.ts';
 import { thumbnailUrl } from './games/registry.ts';
@@ -47,6 +48,8 @@ export default defineConfig({
   plugins: [
     // Shared head tags, title, back link and loader for every game page.
     gamePages(registry),
+    // licenses.txt: the licenses of the libraries and fonts the site ships.
+    licenses(root),
     // The page a friend's phone is paired through, if the site offers that (shared/phone-host.ts).
     phonePage(PHONE_HOST),
     // Installable app with offline play: the service worker precaches the hub, every game and the shared

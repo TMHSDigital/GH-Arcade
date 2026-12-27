@@ -547,6 +547,8 @@ By contributing, you agree that your work is released under the project's MIT Li
 
 [MIT](LICENSE) © 2026 TM Hospitality Strategies. You're free to use, modify and share the code, including commercially, as long as you keep the copyright notice. The Controller+ SDK in [`vendor/controller-plus`](vendor/controller-plus/README.md) has [its own license](vendor/controller-plus/LICENSE.md).
 
+The site also ships [Phaser](https://phaser.io), [three.js](https://threejs.org), [bitECS](https://github.com/NateTheGreatt/bitECS), [Workbox](https://github.com/GoogleChrome/workbox) and two fonts, each under its own license. The build collects their texts in [licenses.txt](https://tmhsdigital.github.io/GH-Arcade/licenses.txt).
+
 <br />
 
 <div align="center">
