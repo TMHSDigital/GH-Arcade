@@ -6,7 +6,6 @@ import { nearestEnemy } from './aim';
 import { forceDraft, pickDraft } from './draft';
 import { input, resetInput } from './input';
 import { modsAreIdentity } from './mods';
-import { seedFromString } from './rng';
 import { stepWorld } from './step';
 import { generateAsteroidField } from './systems/asteroids';
 import { AsteroidTag, createRun, EnemyTag, OreTag, Position, Radius, spawn, Tier, Velocity, type GameWorld } from './world';
@@ -17,7 +16,7 @@ import { AsteroidTag, createRun, EnemyTag, OreTag, Position, Radius, spawn, Tier
  */
 function boot(seed: string): GameWorld {
   resetInput();
-  const ctx = createRun(seedFromString(seed));
+  const ctx = createRun(seed);
   generateAsteroidField(ctx);
   return ctx;
 }
@@ -156,7 +155,8 @@ describe('a run', () => {
     const ctx = boot('idle');
     for (let i = 0; i < 60 * 30; i++) stepWorld(ctx, FIXED_DT);
     expect(ctx.run.hull).toBeLessThan(ctx.run.hullMax);
-    for (let i = 0; i < 60 * 300 && !ctx.run.over; i++) {
+    // How long an idle rig lasts varies a lot by seed: two to seven minutes in a sample of 16 runs.
+    for (let i = 0; i < 60 * 900 && !ctx.run.over; i++) {
       if (ctx.run.draft) pickDraft(ctx, 0); // a rock can drift into the drill's reach and pay for one
       stepWorld(ctx, FIXED_DT);
     }

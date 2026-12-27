@@ -74,15 +74,18 @@ function installPage(clipboard?: { writeText: (text: string) => Promise<void> })
   };
   page.body = new FakeElement('body', page);
   let onKey: ((e: unknown) => void) | undefined;
+  let onKeyUp: ((e: unknown) => void) | undefined;
   let nextFrame: (() => void) | undefined;
   const state = { pads: [] as Pads };
   vi.stubGlobal('document', page);
   vi.stubGlobal('window', {
     addEventListener: (type: string, fn: (e: unknown) => void, capture: boolean) => {
       if (type === 'keydown' && capture) onKey = fn;
+      if (type === 'keyup' && capture) onKeyUp = fn;
     },
     removeEventListener: (type: string, fn: (e: unknown) => void) => {
       if (type === 'keydown' && fn === onKey) onKey = undefined;
+      if (type === 'keyup' && fn === onKeyUp) onKeyUp = undefined;
     },
   });
   vi.stubGlobal('requestAnimationFrame', (fn: () => void) => {
@@ -101,6 +104,13 @@ function installPage(clipboard?: { writeText: (text: string) => Promise<void> })
       if (!onKey) return undefined;
       const event = { key, shiftKey, stopPropagation: vi.fn(), preventDefault: vi.fn() };
       onKey(event);
+      return event;
+    },
+    /** Lets a key go; returns the event, or undefined when nothing listens any more. */
+    keyUp: (key: string) => {
+      if (!onKeyUp) return undefined;
+      const event = { key, stopPropagation: vi.fn(), preventDefault: vi.fn() };
+      onKeyUp(event);
       return event;
     },
     /** Runs the pending animation frame; false when there is none. */
@@ -136,6 +146,16 @@ describe('openSharePanel', () => {
     expect(page.activeElement).toBe(field);
     expect(buttonNamed('COPY')).toBeDefined();
     expect(buttonNamed('CLOSE')).toBeDefined();
+  });
+
+  it('keeps the release of a key from the game too, so Space presses COPY and CLOSE', () => {
+    const { keyUp } = installPage();
+    const panel = openSharePanel(TEXT, URL, () => undefined);
+    const release = keyUp(' ');
+    expect(release?.stopPropagation).toHaveBeenCalled();
+    expect(release?.preventDefault).not.toHaveBeenCalled();
+    panel.close();
+    expect(keyUp(' ')).toBeUndefined();
   });
 
   it('closes on Esc, once, and gives the focus back', () => {

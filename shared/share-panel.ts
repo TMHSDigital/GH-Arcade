@@ -77,6 +77,7 @@ export function openSharePanel(text: string, url: string, onClose: () => void): 
     open = false;
     cancelAnimationFrame(frame);
     window.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('keyup', onKeyUp, true);
     backdrop.remove();
     (before as HTMLElement | null)?.focus?.();
     onClose();
@@ -98,6 +99,9 @@ export function openSharePanel(text: string, url: string, onClose: () => void): 
     }
   };
   window.addEventListener('keydown', onKey, true);
+  // The release too: a browser presses a button on the keyup of Space, which the game would cancel.
+  const onKeyUp = (e: KeyboardEvent) => e.stopPropagation();
+  window.addEventListener('keyup', onKeyUp, true);
 
   copyButton.addEventListener('click', () => {
     void (async () => {

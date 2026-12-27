@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { ARENA_RADIUS, TUNING } from '../tuning';
-import { ENEMY_TYPES } from '../content/enemies';
 import { ASTEROID_TIERS } from '../content/asteroids';
-import type { AsteroidTier } from '../content/schema';
+import type { AsteroidTier, EnemyType } from '../content/schema';
+import { getSettings, onSettingsChange } from '../../../shared/settings';
+import { cssColor } from '../../../shared/palette';
+import { COLORS } from './colors';
 
 /** How much of the field must fit to each side of the rig, in world units. */
 const MIN_HALF_WIDTH = 17;
@@ -12,7 +14,7 @@ export interface Renderable {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   rig: THREE.Group;
-  pools: Map<string, THREE.InstancedMesh>;
+  pools: Map<EnemyType['mesh'], THREE.InstancedMesh>;
   rocks: Map<string, THREE.InstancedMesh>;
   ore: THREE.InstancedMesh;
   beam: THREE.Line;
@@ -24,12 +26,13 @@ export interface Renderable {
   cameraHeight: number;
 }
 
-function enemyGeometry(kind: string): THREE.BufferGeometry {
+/** Each shape reaches no further than about 1 from its middle: it is drawn scaled by the radius it is hit at. */
+export function enemyGeometry(kind: string): THREE.BufferGeometry {
   switch (kind) {
     case 'pod':
       return new THREE.OctahedronGeometry(1, 0);
     case 'hauler':
-      return new THREE.BoxGeometry(2.6, 1.2, 3.6);
+      return new THREE.BoxGeometry(1.45, 0.7, 2);
     default:
       return new THREE.TetrahedronGeometry(1.1, 0);
   }
@@ -50,7 +53,7 @@ function asteroidGeometry(kind: AsteroidTier['mesh']): THREE.BufferGeometry {
   }
 }
 
-function buildRig(): THREE.Group {
+function buildRig(drillMaterial: THREE.Material): THREE.Group {
   const g = new THREE.Group();
   const hull = new THREE.Mesh(
     new THREE.CylinderGeometry(0.55, 0.9, 2.8, 6),
@@ -59,10 +62,7 @@ function buildRig(): THREE.Group {
   hull.rotation.x = Math.PI / 2;
   g.add(hull);
 
-  const drill = new THREE.Mesh(
-    new THREE.ConeGeometry(0.5, 1.4, 6),
-    new THREE.MeshStandardMaterial({ color: 0xf2c14e, roughness: 0.4, metalness: 0.6 }),
-  );
+  const drill = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.4, 6), drillMaterial);
   drill.rotation.x = Math.PI / 2;
   drill.position.z = 2;
   g.add(drill);
@@ -121,18 +121,17 @@ export function createScene(canvas: HTMLCanvasElement): Renderable {
   boundary.rotation.x = -Math.PI / 2;
   scene.add(boundary);
 
-  const rig = buildRig();
+  const drill = new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.6 });
+  const rig = buildRig(drill);
   scene.add(rig);
 
   // One InstancedMesh per enemy silhouette. Three draw calls for the horde,
   // which is the entire reason the enemies are rigid rather than rigged.
-  const pools = new Map<string, THREE.InstancedMesh>();
-  for (const kind of ['shard', 'pod', 'hauler']) {
-    const type = ENEMY_TYPES.find((t) => t.mesh === kind);
+  const pools: Renderable['pools'] = new Map();
+  for (const kind of ['shard', 'pod', 'hauler'] as const) {
     const mesh = new THREE.InstancedMesh(
       enemyGeometry(kind),
       new THREE.MeshStandardMaterial({
-        color: type?.color ?? 0x8fa6b8,
         roughness: 0.7,
         metalness: 0.2,
       }),
@@ -177,7 +176,7 @@ export function createScene(canvas: HTMLCanvasElement): Renderable {
 
   const ore = new THREE.InstancedMesh(
     new THREE.OctahedronGeometry(0.45, 0),
-    new THREE.MeshBasicMaterial({ color: 0xf2c14e }),
+    new THREE.MeshBasicMaterial(),
     2048,
   );
   ore.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -190,11 +189,24 @@ export function createScene(canvas: HTMLCanvasElement): Renderable {
   beamGeo.setAttribute('position', new THREE.BufferAttribute(beamPos, 3));
   const beam = new THREE.Line(
     beamGeo,
-    new THREE.LineBasicMaterial({ color: 0xf2c14e, transparent: true, opacity: 0.85 }),
+    new THREE.LineBasicMaterial({ transparent: true, opacity: 0.85 }),
   );
   beam.visible = false;
   beam.frustumCulled = false;
   scene.add(beam);
+
+  /** Colors everything that carries a meaning, readouts included, from the player's palette. */
+  const paint = (): void => {
+    const colors = COLORS[getSettings().palette];
+    for (const [kind, mesh] of pools) (mesh.material as THREE.MeshStandardMaterial).color.set(colors.enemies[kind]);
+    for (const { material } of [ore, beam]) (material as THREE.MeshBasicMaterial).color.set(colors.ore);
+    drill.color.set(colors.ore);
+    const css = document.documentElement.style;
+    css.setProperty('--ore', cssColor(colors.ore));
+    css.setProperty('--rust', cssColor(colors.warning));
+  };
+  paint();
+  onSettingsChange(paint);
 
   const view: Renderable = {
     renderer,

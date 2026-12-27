@@ -1,5 +1,26 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { arcadeDailyStreak, createRng, dailiesPlayed, DAILY_KEEP, DAILY_MODES, dailyResult, dailyRng, dailyRunFrom, dailySeed, diceFor, dailyStreak, getDailyBest, getDailyHistory, msUntilNextDaily, playedDaily, submitDailyScore, takeLinkedDayPlayed, waitText } from './rng';
+import { modeIndex } from './modes';
+import {
+  arcadeDailyStreak,
+  continueModes,
+  createRng,
+  dailiesPlayed,
+  DAILY_KEEP,
+  DAILY_MODES,
+  dailyResult,
+  dailyRng,
+  dailyRunFrom,
+  dailySeed,
+  dailyStreak,
+  diceFor,
+  getDailyBest,
+  getDailyHistory,
+  msUntilNextDaily,
+  playedDaily,
+  submitDailyScore,
+  takeLinkedDayPlayed,
+  waitText,
+} from './rng';
 import { installMemoryStorage } from './test-utils';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -366,5 +387,30 @@ describe('dailies across the arcade', () => {
     submitDailyScore('hop', 10, '2026-11-12');
     expect(arcadeDailyStreak(GAMES, '2026-11-13')).toBe(2);
     expect(arcadeDailyStreak(GAMES, '2026-11-14')).toBe(0);
+  });
+});
+
+describe('continueModes', () => {
+  const labels = (savedDay: string | null, search: string) => continueModes(savedDay, search).map((m) => m.label);
+  const today = dailySeed();
+  const yesterday = new Date(Date.parse(`${today}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+
+  it('offers CONTINUE and NEW GAME for an unfinished board', () => {
+    expect(labels(null, '')).toEqual(['CONTINUE', 'NEW GAME']);
+    expect(labels(null, '?mode=easy')).toEqual(['CONTINUE', 'NEW GAME']);
+  });
+
+  it('adds the daily a link asks for, and the link selects it', () => {
+    for (const search of ['?mode=daily', `?mode=daily&day=${yesterday}`]) {
+      const modes = labels(null, search);
+      expect(modes).toEqual(['CONTINUE', 'DAILY', 'NEW GAME']);
+      expect(modeIndex(modes, search)).toBe(1);
+    }
+    expect(labels(today, `?mode=daily&day=${yesterday}`)).toContain('DAILY');
+  });
+
+  it('leaves it out when the unfinished board is that daily', () => {
+    expect(labels(today, '?mode=daily')).toEqual(['CONTINUE', 'NEW GAME']);
+    expect(labels(today, `?mode=daily&day=${today}`)).toEqual(['CONTINUE', 'NEW GAME']);
   });
 });

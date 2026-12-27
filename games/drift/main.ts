@@ -1,20 +1,19 @@
 import '../../shared/game-shell.css';
 import './styles.css';
-import { clearRecentUnlocks, drainRecentUnlocks, getHighScore, onUnlock, recordRun, trophiesFor } from '../../shared/achievements';
+import { clearRecentUnlocks, getAssistScores, getHighScore, trophiesFor } from '../../shared/achievements';
+import { nameCanvas } from '../../shared/announce';
+import { bootPage, followGameSpeed } from '../../shared/boot';
+import { hideLoader, initGameChrome } from '../../shared/chrome';
 import { isTouchDevice } from '../../shared/device';
-import { markRunStart, notePlayedFrame, runAssisted, setGameSpeed, simDelta } from '../../shared/frame';
-import { hideLoader, showBootError } from '../../shared/loader';
-import { registerOffline } from '../../shared/pwa';
+import { markRunStart, notePlayedFrame, runAssisted, simDelta } from '../../shared/frame';
+import { announcePause, PAUSE_REQUEST_EVENT } from '../../shared/pause-events';
+import { finishRun } from '../../shared/run-record';
 import { getSettings, helpKeys, keyCodesFor, keyLabel, nextGameSpeed, onSettingsChange, updateSettings } from '../../shared/settings';
 import { isMuted, setMuted, tone } from '../../shared/sfx';
-import { initStorageNotice } from '../../shared/storage-notice';
-import { requestPersistence } from '../../shared/storage';
-import { showToast } from '../../shared/toast';
-import { keepScreenAwake } from '../../shared/wake-lock';
 import { upgradeById } from './content/upgrades';
-import { EXTRA_CONTROLS } from './controls';
-import { attachPlayerInput, createPadMenu } from './player-input';
+import { attachPlayerInput, createPadMenu, pickedUpgrade } from './player-input';
 import { createScene } from './render/scene';
+import { rememberPositions } from './render/smooth';
 import { snapCamera, syncScene } from './render/sync';
 import { pickDraft } from './sim/draft';
 import { resetInput } from './sim/input';
@@ -52,6 +51,7 @@ function start(): void {
   const brake = document.getElementById('brake') as HTMLButtonElement;
   const panel = createPanel(document.getElementById('panel') as HTMLElement);
 
+  nameCanvas(canvas);
   const view = createScene(canvas);
   const controls = attachPlayerInput(canvas, brake, view);
   const padMenu = createPadMenu();
@@ -62,27 +62,16 @@ function start(): void {
   let feedback = createFeedback(ctx);
   snapCamera(ctx, view);
 
-  const pauseButton = document.createElement('button');
-  pauseButton.type = 'button';
-  pauseButton.className = 'game-button';
-  pauseButton.textContent = 'Pause';
-  pauseButton.setAttribute('aria-label', 'Pause the game');
-  pauseButton.addEventListener('click', () => pause());
-  const toolbar = document.createElement('div');
-  toolbar.className = 'game-toolbar';
-  toolbar.append(pauseButton);
-  document.body.append(toolbar);
-
   const setMode = (next: Mode): void => {
     mode = next;
     const inRun = mode === 'playing' || mode === 'paused';
     hudRoot.hidden = build.hidden = !inRun;
-    pauseButton.hidden = mode !== 'playing';
+    announcePause({ paused: mode === 'paused', available: inRun });
     brake.hidden = mode !== 'playing' || !isTouchDevice();
     brake.classList.toggle('mirrored', getSettings().touch.mirrored);
+    brake.style.setProperty('--scale', String(getSettings().touch.scale));
     canvas.classList.toggle('aiming', mode === 'playing');
     controls.release();
-    keepScreenAwake(mode === 'playing');
   };
 
   const play = (): void => {
@@ -97,6 +86,13 @@ function start(): void {
   };
 
   const arcade: PanelItem = { label: 'Arcade', href: ARCADE };
+
+  /** Shown during a run while the sound is off, as in the other games. */
+  const mutedMark = document.getElementById('muted') as HTMLElement;
+  const showMuted = (): void => {
+    mutedMark.hidden = !isMuted();
+    mutedMark.textContent = `Muted (${keyLabel('mute', true)})`;
+  };
 
   /** The best run so far, once there is one. */
   const bestLine = (): string[] => (getHighScore(GAME) > 0 ? [`Best: ${getHighScore(GAME)} ore`] : []);
@@ -158,37 +154,26 @@ function start(): void {
       items: [
         { label: 'Resume', onSelect: resume },
         { label: 'Restart', onSelect: play },
-        {
-          label: soundLabel(),
-          onSelect: () => {
-            setMuted(!isMuted());
-            return soundLabel();
-          },
-        },
-        {
-          label: speedLabel(),
-          onSelect: () => {
-            updateSettings({ gameSpeed: nextGameSpeed(getSettings().gameSpeed) });
-            return speedLabel();
-          },
-        },
+        { label: soundLabel, onSelect: () => setMuted(!isMuted()) },
+        { label: speedLabel, onSelect: () => void updateSettings({ gameSpeed: nextGameSpeed(getSettings().gameSpeed) }) },
         arcade,
       ],
     });
   };
 
+  const togglePause = (): void => {
+    if (mode === 'paused') resume();
+    else pause();
+  };
+
   const endRun = (): void => {
     const { oreLifetime: score, elapsed } = ctx.run;
     const lines = [`${score} ore in ${clock(elapsed)}`];
-    // A run slowed by the speed assist sets no record and counts for nothing (shared/frame.ts).
-    if (runAssisted()) {
-      clearRecentUnlocks();
-      lines.push('Assist run: no records');
-    } else {
-      const { isRecord } = recordRun(GAME, score);
-      requestPersistence();
+    // A run slowed by the speed assist counts as a play with scores of its own, and sets no record (shared/frame.ts).
+    const { isRecord, earned } = finishRun(GAME, score);
+    if (runAssisted()) lines.push('Assist run: no records', `Assist best ${getAssistScores(GAME)[0]?.score ?? score}`);
+    else {
       lines.push(...(isRecord ? ['New best'] : bestLine()));
-      const earned = drainRecentUnlocks();
       if (earned.length > 0) lines.push(`Trophies: ${earned.map((trophy) => trophy.title).join(', ')}`);
     }
     setMode('over');
@@ -198,6 +183,7 @@ function start(): void {
   const step = (dt: number): void => {
     const before = ctx.run.oreLifetime;
     controls.read(ctx);
+    rememberPositions();
     stepWorld(ctx, dt);
     feedback();
     const { run } = ctx;
@@ -213,21 +199,25 @@ function start(): void {
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
     if (keyCodesFor('mute').includes(e.keyCode)) setMuted(!isMuted());
-    if (keyCodesFor('pause').includes(e.keyCode)) {
-      if (mode === 'playing') pause();
-      else if (mode === 'paused') resume();
-    }
+    if (keyCodesFor('pause').includes(e.keyCode)) togglePause();
     if (mode !== 'playing' || !ctx.run.draft) return;
-    const digit = [EXTRA_CONTROLS.pick1, EXTRA_CONTROLS.pick2, EXTRA_CONTROLS.pick3].findIndex((pick) => pick.keys.includes(e.key));
-    if (digit >= 0) panel.select(digit);
+    const choice = pickedUpgrade(e.keyCode);
+    if (choice >= 0) panel.select(choice);
   });
   // The run waits when the player looks away, or when the gamepad they were playing on drops out.
   window.addEventListener('blur', pause);
   document.addEventListener('visibilitychange', () => document.hidden && pause());
   window.addEventListener('gamepaddisconnected', pause);
+  // The page's own Pause button.
+  window.addEventListener(PAUSE_REQUEST_EVENT, togglePause);
 
-  setGameSpeed(getSettings().gameSpeed);
-  onSettingsChange((s) => setGameSpeed(s.gameSpeed));
+  followGameSpeed();
+  // The mute key and button work while paused as well, so the labels follow the settings themselves.
+  onSettingsChange(() => {
+    panel.refresh();
+    showMuted();
+  });
+  showMuted();
 
   showMenu();
   // Handy for debugging and automated tests in `npm run dev`; stripped from production builds.
@@ -236,10 +226,8 @@ function start(): void {
     (frame) => {
       const pad = padMenu();
       if (pad.mute) setMuted(!isMuted());
-      if (pad.pause) {
-        if (mode === 'paused') resume();
-        else pause();
-      } else if (panel.isOpen()) {
+      if (pad.pause) togglePause();
+      else if (panel.isOpen()) {
         if (pad.move !== 0) panel.move(pad.move);
         if (pad.select) panel.select();
       }
@@ -251,8 +239,8 @@ function start(): void {
       // One frame can hold several steps; the ones after a draft opens or the run ends are not played.
       if (mode === 'playing' && !ctx.run.draft) step(dt);
     },
-    (frame) => {
-      syncScene(ctx, view, frame);
+    (frame, blend) => {
+      syncScene(ctx, view, frame, blend);
       updateHud(ctx);
       view.renderer.render(view.scene, view.camera);
       hideLoader();
@@ -260,10 +248,7 @@ function start(): void {
   );
 }
 
-// Anything that fails before the first frame (no WebGL, say) replaces the loader with a message.
-window.addEventListener('error', showBootError);
-window.addEventListener('unhandledrejection', showBootError);
-registerOffline();
-onUnlock((trophy) => showToast('Trophy unlocked', trophy.title));
-initStorageNotice();
+bootPage();
+// The field fills the window at any shape, so the page buttons need no room made for them.
+initGameChrome();
 start();

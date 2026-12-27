@@ -486,7 +486,7 @@ export class GameScene extends Phaser.Scene {
     if (lost.gameOver) {
       this.levelDone = true;
       if (this.custom) {
-        this.time.delayedCall(700, () => this.showCustomResult('GAME OVER', COLORS.pink));
+        this.time.delayedCall(700, () => this.showCustomResult('GAME OVER', COLORS.pink, false));
         return;
       }
       endRun(this, { gameId: GAME_ID, score: this.score, detail: `REACHED LEVEL ${this.level + 1}`, ...dailyOutcome(this.daily) }, 700);
@@ -536,12 +536,13 @@ export class GameScene extends Phaser.Scene {
    * The end of a run on a custom level, won or lost: the result screen two-player matches use, which
    * counts the play but keeps no score, so the best score and the top five stay as they were.
    */
-  private showCustomResult(title: string, color: number): void {
+  private showCustomResult(title: string, color: number, jingle = true): void {
     showMatchResult(this, this.controls, {
       gameId: GAME_ID,
       title,
       color,
       tally: this.score.toLocaleString(),
+      jingle,
       rematchData: { level: 0, score: 0, custom: true },
     });
   }

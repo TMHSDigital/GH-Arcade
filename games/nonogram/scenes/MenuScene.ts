@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { DIFFICULTIES, DIFFICULTY_ORDER, GAME_ID, HEIGHT, WIDTH } from '../config';
 import { loadSavedGame } from '../saved';
 import { formatTime, loadBestTimes } from '../scoring';
-import { DAILY_MODE_LABEL } from '../../../shared/rng';
+import { continueModes, DAILY_MODE_LABEL } from '../../../shared/rng';
 import { buildMenu, SCENE } from '../../../shared/scenes';
 import { helpKeys } from '../../../shared/settings';
 import { HUD_LABEL_STYLE, NEON, reducedMotion } from '../../../shared/ui';
@@ -15,16 +15,16 @@ export class MenuScene extends Phaser.Scene {
   }
 
   /**
-   * With an unfinished puzzle saved, the menu first asks whether to carry it on: CONTINUE or NEW GAME.
-   * Both come back to this scene with their choice, since the menu's modes all start one scene.
+   * With an unfinished puzzle saved, the menu first asks whether to carry it on: CONTINUE or NEW GAME,
+   * with DAILY beside them when a link asks for a daily the saved one is not. They all come back to this scene with their choice, since the menu's modes all start one scene.
    */
-  create(data: { resume?: boolean; fresh?: boolean } = {}): void {
-    const { resume, fresh } = data;
+  create(data: { resume?: boolean; fresh?: boolean; daily?: boolean } = {}): void {
+    const { resume, fresh, daily } = data;
     // Phaser keeps a scene's data for a later start that passes none (MAIN MENU on the pause screen),
     // so a choice is used once.
-    data.resume = data.fresh = false;
-    if (resume) {
-      this.scene.start(SCENE.game, { resume: true });
+    data.resume = data.fresh = data.daily = false;
+    if (resume || daily) {
+      this.scene.start(SCENE.game, resume ? { resume } : { daily });
       return;
     }
     this.drawBackdrop();
@@ -38,10 +38,7 @@ export class MenuScene extends Phaser.Scene {
       startScene: saved ? SCENE.menu : SCENE.game,
       // The daily puzzle is the same for everyone on a given (UTC) date; "?mode=daily" opens on it.
       modes: saved
-        ? [
-            { label: 'CONTINUE', data: { resume: true } },
-            { label: 'NEW GAME', data: { fresh: true } },
-          ]
+        ? continueModes(saved.day)
         : [
             ...DIFFICULTY_ORDER.map((id) => ({ label: DIFFICULTIES[id].label, data: { difficulty: id } })),
             { label: DAILY_MODE_LABEL, data: { daily: true } },

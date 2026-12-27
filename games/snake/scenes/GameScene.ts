@@ -19,10 +19,12 @@ import { getHighScore, trophiesFor } from '../../../shared/achievements';
 import { ArcadeControls } from '../../../shared/controls';
 import { frameMs } from '../../../shared/frame';
 import { PauseController } from '../../../shared/pause';
+import { phoneChooses, phonePage, phoneResults } from '../../../shared/phone-menu';
 import { dailyOutcome, type DailyRun, dailyRunFrom, type Rng } from '../../../shared/rng';
 import { endRun, SCENE, showMatchResult } from '../../../shared/scenes';
 import { noise, playNotes, tone } from '../../../shared/sfx';
 import { bakeTexture, StampLayer } from '../../../shared/stamps';
+import { seatHelpKeys } from '../../../shared/settings';
 import { isTouchDevice, onSwipe } from '../../../shared/touch';
 import { burstEmitter, dailyHudLabel, fadeInScene, fadeToScene, floatText, hex, HUD_LABEL_STYLE, HUD_STYLE, impact, NEON, neonText, reducedMotion, showBanner } from '../../../shared/ui';
 import type { TROPHIES } from '../trophies';
@@ -162,11 +164,16 @@ export class GameScene extends Phaser.Scene {
     }
     this.food = this.randomFreeCell(true);
 
+    const humans = this.players.map((p) => p.controls);
     this.pause = new PauseController(
       this,
-      this.players.map((p) => p.controls),
+      humans,
       // Restart begins a fresh match rather than replaying the current round.
-      { canPause: () => !this.over, restartData: { players: this.versus ? 2 : 1, daily: this.daily !== null } },
+      {
+        canPause: () => !this.over,
+        restartData: { players: this.versus ? 2 : 1, daily: this.daily !== null },
+        page: phonePage(this, humans, GAME_ID, { move: 'dpad', moves: 'STEER' }),
+      },
     );
     this.createHud();
 
@@ -224,7 +231,8 @@ export class GameScene extends Phaser.Scene {
       }
       this.scoreText = this.add.text(WIDTH / 2, FIELD_TOP / 2, `FIRST TO ${ROUNDS_TO_WIN}`, HUD_LABEL_STYLE).setOrigin(0.5);
       this.lengthText = this.add.text(0, 0, '').setVisible(false);
-      const help = isTouchDevice() ? 'SWIPE ON YOUR HALF OF THE SCREEN' : 'P1: WASD / PAD 1     P2: ARROWS / PAD 2';
+      const moves = ['up', 'left', 'down', 'right'] as const;
+      const help = isTouchDevice() ? 'SWIPE ON YOUR HALF OF THE SCREEN' : `P1: ${seatHelpKeys(1, moves, 'WASD')} / PAD 1     P2: ${seatHelpKeys(2, moves, 'ARROWS')} / PAD 2`;
       this.hint = neonText(this, WIDTH / 2, HEIGHT - 30, help, 10, NEON.white).setAlpha(0.8);
       return;
     }
@@ -365,7 +373,7 @@ export class GameScene extends Phaser.Scene {
       this.over = true;
       this.bonus = null;
       const p = this.players[0];
-      endRun(this, { gameId: GAME_ID, score: this.score, detail: `LENGTH ${p.segments.length}`, ...dailyOutcome(this.daily) }, dissolveMs + 700);
+      endRun(this, { gameId: GAME_ID, menuControls: phoneResults, score: this.score, detail: `LENGTH ${p.segments.length}`, ...dailyOutcome(this.daily) }, dissolveMs + 700);
       return;
     }
 
@@ -397,6 +405,7 @@ export class GameScene extends Phaser.Scene {
 
   private matchOver(winner: Player): void {
     const controls = this.players.map((p) => p.controls);
+    phoneChooses(GAME_ID);
     showMatchResult(this, controls, {
       gameId: GAME_ID,
       title: `PLAYER ${winner.id} WINS!`,

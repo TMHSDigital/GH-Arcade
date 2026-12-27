@@ -14,6 +14,7 @@ import {
   WIDTH,
 } from '../config';
 import {
+  aimTarget,
   alienPoints,
   alienSpot,
   buildShields,
@@ -29,7 +30,7 @@ import {
   invasionLanded,
   lowestInColumn,
   type Mothership,
-  mothershipPoints,
+  mothershipCrossing,
   mothershipWait,
   moveCannon,
   moveMothership,
@@ -45,6 +46,7 @@ import {
   steerToward,
   stepFormation,
   stepInterval,
+  stepRemainder,
   waveClearBonus,
   waveStartDrop,
 } from '../rules';
@@ -53,6 +55,7 @@ import { trophiesFor } from '../../../shared/achievements';
 import { ArcadeControls } from '../../../shared/controls';
 import { frameSeconds } from '../../../shared/frame';
 import { PauseController } from '../../../shared/pause';
+import { phonePage, phoneResults } from '../../../shared/phone-menu';
 import { dailyOutcome, type DailyRun, dailyRunFrom, diceFor } from '../../../shared/rng';
 import { endRun, SCENE } from '../../../shared/scenes';
 import { noise, playNotes, SUCCESS_NOTES, tone } from '../../../shared/sfx';
@@ -174,10 +177,15 @@ export class GameScene extends Phaser.Scene {
 
     const seats: (1 | 2)[] = this.coop ? [1, 2] : [1];
     this.ships = seats.map((id) => this.makeShip(id));
+    const humans = this.ships.map((s) => s.controls);
     this.pause = new PauseController(
       this,
-      this.ships.map((s) => s.controls),
-      { canPause: () => !this.over, restartData: { players: this.coop ? 2 : 1, daily: this.daily !== null } },
+      humans,
+      {
+        canPause: () => !this.over,
+        restartData: { players: this.coop ? 2 : 1, daily: this.daily !== null },
+        page: phonePage(this, humans, GAME_ID, { move: 'stick', moves: 'MOVE', action: 'FIRE' }),
+      },
     );
 
     if (!this.coop) this.bindTouch();
@@ -394,7 +402,7 @@ export class GameScene extends Phaser.Scene {
     const interval = stepInterval(alive.length, this.wave);
     this.stepTimer += deltaMs;
     if (this.stepTimer < interval) return;
-    this.stepTimer = 0;
+    this.stepTimer = stepRemainder(this.stepTimer, interval);
 
     const minX = Math.min(...alive.map((a) => a.img.x - a.img.width / 2));
     const maxX = Math.max(...alive.map((a) => a.img.x + a.img.width / 2));
@@ -425,7 +433,8 @@ export class GameScene extends Phaser.Scene {
     // A random column fires from its lowest alien; half the time it picks one above a player.
     const cols = firingColumns(this.aliens);
     if (!cols.length) return;
-    const target = this.ships.find((s) => s.active);
+    // Not one of the seeded rolls: with one cannon it changes nothing, and co-op has no daily.
+    const target = aimTarget(this.ships, Math.random());
     const columnX = (c: number) => this.aliens.find((a) => a.col === c)!.img.x;
     const col = pickFiringColumn(cols, columnX, target ? target.img.x : null, dice);
     const shooter = lowestInColumn(this.aliens, col);
@@ -437,6 +446,7 @@ export class GameScene extends Phaser.Scene {
     for (let i = this.enemyShots.length - 1; i >= 0; i--) {
       const e = this.enemyShots[i];
       const fromY = e.y;
+      e.fromY = fromY;
       e.y += speed * dt;
       e.phase += dt * 20;
       let gone = enemyShotGone(e);
@@ -472,14 +482,13 @@ export class GameScene extends Phaser.Scene {
   }
 
   private hideMothership(): void {
+    this.motherTimer = mothershipCrossing(this.mothership!) + mothershipWait(this.dice('mothership'));
     this.mothership = null;
     this.motherImg.setVisible(false);
-    this.motherTimer = mothershipWait(this.dice('mothership'));
   }
 
   private killMothership(): void {
-    const x = this.mothership!.x;
-    const points = mothershipPoints(this.dice('mothership'));
+    const { x, points } = this.mothership!;
     this.addScore(points);
     floatText(this, x, MOTHERSHIP_Y, `+${points}`, NEON.pink, 14);
     this.burst.setParticleTint(NEON.pink);
@@ -531,7 +540,7 @@ export class GameScene extends Phaser.Scene {
     this.over = true;
     // A shot still in flight would score after the total has been handed over.
     for (const ship of this.ships) ship.shot = null;
-    endRun(this, { gameId: GAME_ID, score: this.score, detail, ...dailyOutcome(this.daily) }, 1800);
+    endRun(this, { gameId: GAME_ID, menuControls: phoneResults, score: this.score, detail, ...dailyOutcome(this.daily) }, 1800);
   }
 
   private addScore(points: number): void {

@@ -13,6 +13,7 @@
 [![Games](https://img.shields.io/badge/games-24-00f0ff?style=flat-square&labelColor=05050d)](#games)
 [![PWA](https://img.shields.io/badge/PWA-offline%20ready-3dff8a?style=flat-square&labelColor=05050d)](#features)
 [![Phaser](https://img.shields.io/badge/Phaser-4.2-a45bff?style=flat-square&labelColor=05050d)](https://phaser.io)
+[![three.js](https://img.shields.io/badge/three.js-0.185-ff2e97?style=flat-square&labelColor=05050d)](https://threejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?style=flat-square&logo=typescript&logoColor=white&labelColor=05050d)](https://www.typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite-8-ffe45e?style=flat-square&logo=vite&logoColor=white&labelColor=05050d)](https://vite.dev)
 [![License: MIT](https://img.shields.io/badge/license-MIT-ff8a3d?style=flat-square&labelColor=05050d)](LICENSE)
@@ -265,7 +266,7 @@ Every game also supports <kbd>P</kbd> / <kbd>Esc</kbd> / <kbd>Start</kbd> to pau
 | **Snake** | Food is worth 10, multiplied by 1 more for every 10 eaten. Every 5th food spawns a bonus star worth 50 plus 10 for each second left on its timer. |
 | **Stack** | 1, 2, 3 or 4 lines score 100, 300, 500 or 800 × level. Back-to-back quads score ×1.5, combos add `50 × combo × level`, and drops add 1 point per row (2 for hard drops). Level up every 10 lines. |
 | **Astro Blaster** | Large rocks 20, medium 50, small 100, saucer 500. Extra life every 10,000 points. |
-| **Runner** | 1 point per metre plus 25 per coin. |
+| **Runner** | 1 point per meter plus 25 per coin. |
 | **Star Siege** | Aliens are worth 10, 20 or 30 by row, the mothership 50 to 300, and clearing a wave adds `100 × wave`. |
 | **Neon Hop** | 10 for each new row reached, 50 per dock plus 10 for each second left, 200 for the bonus orb, and 1,000 for filling all five docks. |
 | **Neon Pong** | Against the CPU: 100 per point you win, plus 500 and 100 for each point of margin if you take the match. |
@@ -277,13 +278,13 @@ Every game also supports <kbd>P</kbd> / <kbd>Esc</kbd> / <kbd>Start</kbd> to pau
 | **Neon Crates** | Up to 1,000 per level, scaled by par over your moves. |
 | **Neon Match** | Each match scores by its size, multiplied by the cascade chain. Line gems clear a row or column, bombs clear the area around them. |
 | **Neon Bubbles** | Popped bubbles score, dropped ones score a growing bonus each, a streak of popping shots multiplies up to ×4, and clearing the field pays a big bonus. |
-| **Neon Tanks** | No score: win two rounds to take the match. Wins against the CPU build a saved streak. |
+| **Neon Tanks** | Win two rounds to take the match. Against the CPU a match scores 5 per point of damage, 300 per round won and 1,000 for the match, ×2 against the normal CPU and ×3 against the hard one, and wins build a saved streak. A match between two players has no score. |
 | **Neon Circuit** | 10 per tile on a solved board, plus a bonus for each second under par time and for few turns. |
 | **Neon Four** | Against the CPU: a win pays 400 plus 30 for each disc you did not need, ×1, ×2 or ×3 by difficulty. A draw pays 100 × difficulty and the run goes on until you lose. |
 | **Neon Echo** | Each correct step scores more in later rounds, clearing a round adds a bonus, and a brisk first-try repeat adds a perfect bonus. Blitz pays double. |
-| **Sky Guard** | Meteors 25, splitters 40, darts 60, carriers 150, multiplied by the blast chain up to ×8. Clearing a wave adds 100 per standing dome and 2 per point of charge left. |
+| **Sky Guard** | Meteors 25, splitters 40, darts 60, carriers 150, multiplied by the blast chain up to ×8. Clearing a wave adds 100 per standing dome and 2 per point of charge left. Every 4,000 points earn a spare dome. |
 | **Neon Nonogram** | A solved puzzle scores its size's base points plus a bonus for every second under par. |
-| **Neon Glide** | 1 point per metre plus 10 per orb × the multiplier, which grows every five orbs in a row (max ×8) and resets on a miss. |
+| **Neon Glide** | 1 point per meter plus 10 per orb × the multiplier, which grows every five orbs in a row (max ×8) and resets on a miss. |
 | **Drift Rig** | 1 point per piece of ore. Broken rocks and destroyed enemies pay ore, tougher enemies more. |
 
 **Breakout power-ups:** green **W** widens the paddle for 12 seconds, purple **M** splits the ball into three, yellow **S** slows the ball to 70% for 8 seconds, and the rare pink **+** is an extra life.
@@ -309,7 +310,7 @@ Every game also supports <kbd>P</kbd> / <kbd>Esc</kbd> / <kbd>Start</kbd> to pau
 | **Daily challenges** | Seventeen games have a Daily mode: the same run for everyone on a given UTC date, with its own best score and a streak. The hub counts down to the next one (midnight UTC), a card whose daily is still waiting opens straight on DAILY, and a shared result links back to it (`games/<slug>/?mode=daily`). <details><summary>What each daily shares</summary>Stack, Hop and Runner are seeded from the date. Snake shares its food and bonus stars, so runs match as long as players steer the same way. Astro Blaster and Star Siege share the rocks, saucer, alien fire and mothership. Lander shares its terrain, pads and wind; Mines and Match their boards; Bubbles its starting field, new rows and the bubbles it deals. Circuit shares its boards, Echo its pattern, Sky Guard its waves, Nonogram its puzzle and Glide its cavern.</details> |
 | **Pause menu and game over** | Every game pauses into a menu: resume, restart, settings (volume, sound, motion, colors and gamepad rumble), main menu or back to the arcade. Game over shows the trophies you just earned, with Play again, Menu and Arcade options. Drift Rig has shorter versions of both. |
 | **Page controls** | On-screen pause and fullscreen buttons, a loading indicator, and a hint to rotate your phone for games that play best in landscape. The screen stays on during a run, even when you play with a gamepad, and may sleep again once you pause or the run ends. |
-| **Couch-friendly hub** | Browse the cabinets with the arrow keys or a gamepad: <kbd>A</kbd> opens a game, <kbd>LB</kbd> <kbd>RB</kbd> switch filters, <kbd>Y</kbd> shows trophies and <kbd>Start</kbd> opens settings. Panels work the same way, and <kbd>B</kbd> closes them. |
+| **Couch-friendly hub** | Browse the cabinets with the arrow keys or a gamepad: <kbd>A</kbd> opens a game, <kbd>LB</kbd> <kbd>RB</kbd> switch filters, <kbd>Y</kbd> shows the trophies of the game you are on and <kbd>Start</kbd> opens settings. Panels work the same way, and <kbd>B</kbd> closes them. |
 | **Trophies and stats** | 102 trophies across the arcade, with plays and best scores per game in the Trophies panel. Saved on your device, no sign-up. |
 | **Settings and accessibility** | Volume, reduced motion (no shake or flashes), a colorblind-friendly palette, rebindable keys and gamepad buttons, gamepad rumble on impacts (can be turned off), and touch options: button size, a left-handed layout and vibration. |
 | **Zero-asset audio** | Sound effects are synthesized live with the Web Audio API, so there are no audio files to download. |
@@ -334,6 +335,7 @@ Then open **http://localhost:5173/GH-Arcade/**.
 | Script | What it does |
 | --- | --- |
 | `npm run dev` | Dev server with hot reload |
+| `npm run boot-check` | Start the hub and every built game in headless Chrome, to catch a page that cannot start (run `npm run build` first) |
 | `npm run build` | Type-check, then production build into `dist/` (including the service worker) |
 | `npm run preview` | Serve the production build locally, to test offline mode and installing |
 | `npm run typecheck` | TypeScript check only |
@@ -412,6 +414,7 @@ startArcadeGame({ scenes: [MenuScene, GameScene, ArcadeGameOverScene] });
 | --- | --- |
 | [`controls.ts`](shared/controls.ts) | `ArcadeControls`: keyboard, gamepad and on-screen touch input behind `isDown()`, `justPressed()` and `axisX`/`axisY`, with extra per-game bindings, and `rumble()` for that player's gamepad. |
 | [`pause.ts`](shared/pause.ts) | `PauseController`: pause and mute keys, a pause menu (resume, restart, settings, main menu, arcade), and auto-pause when the tab loses focus or a gamepad disconnects. |
+| [`phone-menu.ts`](shared/phone-menu.ts) | `phoneLobby()` and `phonePage()`: pair a phone with either player from the title or pause menu. Each player gets a separate invitation. Local controls stay active. Off: [`phone-host.ts`](shared/phone-host.ts) names no service, so players see none of it and nothing is loaded from outside. |
 | [`menu.ts`](shared/menu.ts) | `OptionMenu`: a row or column of choices that works with keys, gamepad, mouse and touch. |
 | [`modes.ts`](shared/modes.ts) | Links to a menu mode: `?mode=<label>` in a game's address opens its menu on that mode (`?mode=daily`, `?mode=2-players`). `buildMenu()` reads it, so games with `modes` need nothing extra. |
 | [`chrome.ts`](shared/chrome.ts) | The page around the canvas: pause and fullscreen buttons, the loading indicator and the rotate hint. It also keeps the screen on during a run ([`wake-lock.ts`](shared/wake-lock.ts)), which any game with a `PauseController` gets for free. |
@@ -420,6 +423,12 @@ startArcadeGame({ scenes: [MenuScene, GameScene, ArcadeGameOverScene] });
 | [`turns.ts`](shared/turns.ts) | Two-player pass-the-controller `TURNS` mode for solo games: pass `turns: true` to `buildMenu()`, read `turnFrom()` in `init(data)` and show `turnHudLines()` on the HUD; `endRun()` handles the handover and result screen. |
 | [`ui.ts`](shared/ui.ts) | Neon text, the HUD text style, banners, score popups, particle bursts and the shared color palette. `impact()` shakes the screen and rumbles the gamepads of the players it happened to; use it instead of calling the camera shake directly. |
 | [`phaser-config.ts`](shared/phaser-config.ts) | `startArcadeGame()`: fit-to-screen Phaser setup with gamepads enabled, once the pixel font has loaded. |
+| [`announce.ts`](shared/announce.ts) | Reads the menus, the pause menu and the results to screen readers. The shared menus and end screens already use it; call `announce('...')` for anything else worth saying. |
+| [`boot.ts`](shared/boot.ts), [`run-record.ts`](shared/run-record.ts), [`pause-events.ts`](shared/pause-events.ts) | The parts of the shell that need no Phaser: page setup, recording a finished run, and the events that link the page's Pause button to the game. The Phaser games get them through the modules above; a game on another engine, such as Drift Rig, uses them directly with `chrome.ts`. |
+| [`stamps.ts`](shared/stamps.ts) | `bakeTexture()` and `StampLayer`: shapes drawn many times a frame (cells, bricks, segments) as textures, which is far cheaper than drawing them again. |
+| [`grid-cursor.ts`](shared/grid-cursor.ts), [`hold-repeat.ts`](shared/hold-repeat.ts) | `GridCursor`: the keyboard, gamepad and mouse cursor of a grid game. `HoldRepeat`: the first press moves once, holding repeats after a delay. |
+| [`versus.ts`](shared/versus.ts) | The CPU or second player setup: menu modes, CPU strengths and restart data, as in Pong, Tanks and Four. |
+| [`best-times.ts`](shared/best-times.ts) | `bestTimes()`: a saved best time per difficulty, as in Mines and Nonogram. |
 | [`storage.ts`](shared/storage.ts) | `loadJSON()` and `saveJSON()`, backed by `localStorage` that never throws. If the browser blocks saved data, every page says so once (`storage-notice.ts`). |
 | [`sfx.ts`](shared/sfx.ts) | `tone()` and `noise()`: retro sound effects synthesized with Web Audio. |
 | [`achievements.ts`](shared/achievements.ts) | Trophies, stats and best scores. Each game lists its trophies in its own `trophies.ts` and gets type-checked `unlock()`, `reach()` and `addCounter()` helpers from `trophiesFor()`; `getHighScore()` returns a game's best and `getTopScores()` its five highest. Unlocks pop up as a [toast](shared/toast.ts). A game that saves bests of its own lists their keys as `BEST_KEYS` in `trophies.ts`, so resetting best scores clears them too. |
@@ -439,8 +448,8 @@ startArcadeGame({ scenes: [MenuScene, GameScene, ArcadeGameOverScene] });
 Every push to `main` publishes the site automatically:
 
 1. **Push** to `main` triggers the [deploy workflow](.github/workflows/deploy.yml).
-2. **GitHub Actions** installs dependencies with `npm ci`, then runs `npm run lint`, `npm test` and `npm run build`.
-3. **The build** type-checks the code, bundles the hub plus every `games/*/index.html` with Vite, and generates a service worker that precaches all of it.
+2. **GitHub Actions** installs dependencies with `npm ci`, then runs `npm run lint`, `npm test`, `npm run build` and `npm run boot-check`.
+3. **The build** type-checks the code, bundles the hub plus every `games/*/index.html` with Vite, and builds the service worker ([`src/sw/sw.ts`](src/sw/sw.ts)) that precaches all of it and checks each saved file against the build before using it.
 4. **GitHub Pages** serves `dist/` at [tmhsdigital.github.io/GH-Arcade](https://tmhsdigital.github.io/GH-Arcade/). After the first visit, the service worker serves every page and game offline and picks up updates automatically.
 
 <details>
@@ -541,7 +550,9 @@ By contributing, you agree that your work is released under the project's MIT Li
 
 ## License
 
-[MIT](LICENSE) © 2026 TM Hospitality Strategies. You're free to use, modify and share the code, including commercially, as long as you keep the copyright notice.
+[MIT](LICENSE) © 2026 TM Hospitality Strategies. You're free to use, modify and share the code, including commercially, as long as you keep the copyright notice. The Controller+ SDK in [`vendor/controller-plus`](vendor/controller-plus/README.md) has [its own license](vendor/controller-plus/LICENSE.md).
+
+The site also ships [Phaser](https://phaser.io), [three.js](https://threejs.org), [bitECS](https://github.com/NateTheGreatt/bitECS), [Workbox](https://github.com/GoogleChrome/workbox) and two fonts, each under its own license. The build collects their texts in [licenses.txt](https://tmhsdigital.github.io/GH-Arcade/licenses.txt).
 
 <br />
 
@@ -549,6 +560,6 @@ By contributing, you agree that your work is released under the project's MIT Li
 
 **[Insert coin at tmhsdigital.github.io/GH-Arcade](https://tmhsdigital.github.io/GH-Arcade/)**
 
-<sub>Built with <a href="https://phaser.io">Phaser</a>, <a href="https://www.typescriptlang.org">TypeScript</a> and <a href="https://vite.dev">Vite</a> · Hosted on <a href="https://pages.github.com">GitHub Pages</a></sub>
+<sub>Built with <a href="https://phaser.io">Phaser</a>, <a href="https://threejs.org">three.js</a> (Drift Rig), <a href="https://www.typescriptlang.org">TypeScript</a> and <a href="https://vite.dev">Vite</a> · Hosted on <a href="https://pages.github.com">GitHub Pages</a></sub>
 
 </div>
