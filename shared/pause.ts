@@ -53,7 +53,7 @@ export const ASSIST_HINT = 'ASSIST RUNS SET NO RECORDS, DAILY RESULTS OR TROPHIE
 type Page = 'main' | 'settings' | 'touch' | 'extra' | 'none';
 
 /**
- * Standard pause and mute behaviour: P / Esc / Start (or the on-screen pause button) toggle pause,
+ * Standard pause and mute behavior: P / Esc / Start (or the on-screen pause button) toggle pause,
  * M / Back toggle mute, and the game pauses itself when the tab or window is hidden, loses focus,
  * or a gamepad disconnects.
  * Pausing freezes physics, tweens and timers and shows a menu: Resume, Restart, Settings, Main menu,
