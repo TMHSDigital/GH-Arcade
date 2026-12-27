@@ -25,6 +25,7 @@ Notable changes to GH Arcade, newest first. The site deploys from `main` on ever
 - Neon Crates: restoring a backup keeps the level you pasted last.
 - Two-player games: when one gamepad drops out, the other stays with its player, and a new one goes to the seat without a pad.
 - Star Siege: head-on shots always cancel, also at low frame rates, and in co-op the aliens aim at both players.
+- Neon Stack: a piece can no longer be kept off the stack forever by turning it against the floor.
 
 ## 2026-12-25
 
