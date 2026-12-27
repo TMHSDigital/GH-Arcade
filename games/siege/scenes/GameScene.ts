@@ -29,7 +29,7 @@ import {
   invasionLanded,
   lowestInColumn,
   type Mothership,
-  mothershipPoints,
+  mothershipCrossing,
   mothershipWait,
   moveCannon,
   moveMothership,
@@ -478,14 +478,13 @@ export class GameScene extends Phaser.Scene {
   }
 
   private hideMothership(): void {
+    this.motherTimer = mothershipCrossing(this.mothership!) + mothershipWait(this.dice('mothership'));
     this.mothership = null;
     this.motherImg.setVisible(false);
-    this.motherTimer = mothershipWait(this.dice('mothership'));
   }
 
   private killMothership(): void {
-    const x = this.mothership!.x;
-    const points = mothershipPoints(this.dice('mothership'));
+    const { x, points } = this.mothership!;
     this.addScore(points);
     floatText(this, x, MOTHERSHIP_Y, `+${points}`, NEON.pink, 14);
     this.burst.setParticleTint(NEON.pink);

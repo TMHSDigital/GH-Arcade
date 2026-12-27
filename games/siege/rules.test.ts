@@ -45,7 +45,7 @@ import {
   hitShieldBetween,
   invasionLanded,
   lowestInColumn,
-  mothershipPoints,
+  mothershipCrossing,
   mothershipWait,
   moveCannon,
   moveMothership,
@@ -296,21 +296,31 @@ describe('mothership', () => {
   });
 
   it('enters from a rolled side and flies to the other', () => {
-    expect(spawnMothership(scripted([0.49]))).toEqual({ x: -30, vx: MOTHERSHIP_SPEED });
-    expect(spawnMothership(scripted([0.5]))).toEqual({ x: WIDTH + 30, vx: -MOTHERSHIP_SPEED });
+    expect(spawnMothership(scripted([0.49, 0]))).toMatchObject({ x: -30, vx: MOTHERSHIP_SPEED });
+    expect(spawnMothership(scripted([0.5, 0]))).toMatchObject({ x: WIDTH + 30, vx: -MOTHERSHIP_SPEED });
   });
 
   it('crosses the field and then leaves', () => {
-    const m = spawnMothership(scripted([0]));
+    const m = spawnMothership(scripted([0, 0]));
     expect(moveMothership(m, 0.1)).toBe(false);
     expect(m.x).toBeCloseTo(-30 + MOTHERSHIP_SPEED * 0.1);
-    expect(moveMothership({ x: WIDTH + 39, vx: MOTHERSHIP_SPEED }, 0.1)).toBe(true);
-    expect(moveMothership({ x: -39, vx: -MOTHERSHIP_SPEED }, 0.1)).toBe(true);
+    expect(moveMothership({ x: WIDTH + 39, vx: MOTHERSHIP_SPEED, points: 50 }, 0.1)).toBe(true);
+    expect(moveMothership({ x: -39, vx: -MOTHERSHIP_SPEED, points: 50 }, 0.1)).toBe(true);
   });
 
-  it('pays a prize from the table with one roll', () => {
-    expect(mothershipPoints(scripted([0]))).toBe(MOTHERSHIP_POINTS[0]);
-    expect(mothershipPoints(scripted([0.99]))).toBe(MOTHERSHIP_POINTS[MOTHERSHIP_POINTS.length - 1]);
+  it('comes with a prize from the table', () => {
+    expect(spawnMothership(scripted([0, 0])).points).toBe(MOTHERSHIP_POINTS[0]);
+    expect(spawnMothership(scripted([0, 0.99])).points).toBe(MOTHERSHIP_POINTS[MOTHERSHIP_POINTS.length - 1]);
+  });
+
+  it('knows how long it still takes to leave', () => {
+    for (const side of [0, 0.5]) {
+      const m = spawnMothership(scripted([side, 0]));
+      const ms = mothershipCrossing(m);
+      expect(moveMothership(m, ms / 1000 - 0.01)).toBe(false);
+      expect(moveMothership(m, 0.02)).toBe(true);
+      expect(mothershipCrossing(m)).toBe(0);
+    }
   });
 });
 

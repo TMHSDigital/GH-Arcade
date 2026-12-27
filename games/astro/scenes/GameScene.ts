@@ -38,6 +38,7 @@ import {
   splitSize,
   type Ufo,
   ufoBullet,
+  ufoCrossing,
   ufoMayCome,
   ufoWait,
   warpSpot,
@@ -78,6 +79,8 @@ export class GameScene extends Phaser.Scene {
   private debris: Debris[] = [];
   private ufo: Ufo | null = null;
   private ufoTimer = 0;
+  /** How many saucers have come this run. */
+  private ufoVisits = 0;
 
   private score = 0;
   private lives = START_LIVES;
@@ -121,6 +124,7 @@ export class GameScene extends Phaser.Scene {
     this.debris = [];
     this.ufo = null;
     this.ufoTimer = ufoWait(this.dice('ufo'));
+    this.ufoVisits = 0;
     this.score = 0;
     this.lives = START_LIVES;
     this.nextExtraLife = EXTRA_LIFE_EVERY;
@@ -278,8 +282,7 @@ export class GameScene extends Phaser.Scene {
     const u = this.ufo;
     // It crosses the screen once, then leaves.
     if (moveUfo(u, dt)) {
-      this.ufo = null;
-      this.ufoTimer = ufoWait(this.dice('ufo'));
+      this.endUfo(u);
       return;
     }
     // Warbling siren.
@@ -289,7 +292,9 @@ export class GameScene extends Phaser.Scene {
     u.fireIn -= deltaMs;
     if (u.fireIn <= 0 && this.alive) {
       // Aims at the player, with some spread that tightens in later waves.
-      this.bullets.push(ufoBullet(u, this.ship, this.wave, this.dice('ufo')));
+      // Each visit's shots have rolls of their own: how many it fires is up to the player, and must
+      // not change when the next one comes.
+      this.bullets.push(ufoBullet(u, this.ship, this.wave, this.dice(`ufo-shots:${this.ufoVisits}`)));
       u.fireIn = UFO_FIRE_MS;
       tone({ freq: 400, toFreq: 200, duration: 0.1, type: 'sawtooth', volume: 0.04 });
     }
@@ -297,6 +302,12 @@ export class GameScene extends Phaser.Scene {
 
   private spawnUfo(): void {
     this.ufo = spawnUfo(this.wave, this.dice('ufo'));
+    this.ufoVisits++;
+  }
+
+  private endUfo(u: Ufo): void {
+    this.ufo = null;
+    this.ufoTimer = ufoCrossing(u) + ufoWait(this.dice('ufo'));
   }
 
   private updateDebris(dt: number): void {
@@ -386,8 +397,7 @@ export class GameScene extends Phaser.Scene {
     this.burst.setParticleTint(NEON.green);
     this.burst.explode(30, u.x, u.y);
     noise(0.4, 0.1);
-    this.ufo = null;
-    this.ufoTimer = ufoWait(this.dice('ufo'));
+    this.endUfo(u);
   }
 
   private addScore(points: number, x: number, y: number, color: number = NEON.cyan): void {

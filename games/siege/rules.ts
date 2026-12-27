@@ -66,6 +66,8 @@ export interface Shield {
 export interface Mothership {
   x: number;
   vx: number;
+  /** What it pays when shot. */
+  points: number;
 }
 
 /** Where the formation is: its offset from the start spot and the way it is marching (1 right, -1 left). */
@@ -228,10 +230,14 @@ export function mothershipWait(dice: Dice): number {
   return dice.between(...MOTHERSHIP_MS);
 }
 
-/** A new mothership, entering from a rolled side and flying toward the other. */
+/**
+ * A new mothership, entering from a rolled side and flying toward the other, with a mystery prize
+ * from the table. The prize is rolled now and not when it is shot, so whether a player hits this one
+ * leaves the later visits of a Daily unchanged.
+ */
 export function spawnMothership(dice: Dice): Mothership {
   const fromLeft = dice.chance(0.5);
-  return { x: fromLeft ? -30 : WIDTH + 30, vx: (fromLeft ? 1 : -1) * MOTHERSHIP_SPEED };
+  return { x: fromLeft ? -30 : WIDTH + 30, vx: (fromLeft ? 1 : -1) * MOTHERSHIP_SPEED, points: dice.pick(MOTHERSHIP_POINTS) };
 }
 
 /** Moves the mothership for one frame. Returns true once it has crossed the field and left. */
@@ -240,9 +246,9 @@ export function moveMothership(m: Mothership, dt: number): boolean {
   return m.x < -40 || m.x > WIDTH + 40;
 }
 
-/** What a mothership is worth: a mystery prize from the table. */
-export function mothershipPoints(dice: Dice): number {
-  return dice.pick(MOTHERSHIP_POINTS);
+/** Milliseconds until the mothership has crossed the field; 0 once it has. The wait for the next one starts then, even if this one is shot. */
+export function mothershipCrossing(m: Mothership): number {
+  return Math.max(0, ((m.vx > 0 ? WIDTH + 40 - m.x : m.x + 40) / Math.abs(m.vx)) * 1000);
 }
 
 // ---------------------------------------------------------------- shields
