@@ -126,6 +126,74 @@ describe('keys held through an upgrade draft', () => {
   });
 });
 
+describe('what the simulation is told', () => {
+  const touch = (target: Target, type: string, pointerId: number, clientX: number, clientY: number) => target.send(type, { pointerType: 'touch', pointerId, clientX, clientY });
+
+  it('follows rebound keys and buttons', async () => {
+    const { read } = await attach({ bindings: { up: { code: 73, label: 'I' } }, padBindings: { action: { button: 2, label: 'X' } } });
+    key('keydown', KEY.w);
+    expect(read().thrustZ).toBe(0);
+    key('keydown', 73);
+    expect(read().thrustZ).toBe(-1);
+    pad = newPad();
+    press(0, true);
+    expect(read().braking).toBe(false);
+    press(2, true);
+    expect(read().braking).toBe(true);
+  });
+
+  it('thrusts no harder on a diagonal', async () => {
+    const { read } = await attach();
+    key('keydown', KEY.w, 68);
+    const { thrustX, thrustZ } = read();
+    expect(Math.hypot(thrustX, thrustZ)).toBeCloseTo(1);
+    expect(thrustX).toBeCloseTo(-thrustZ);
+  });
+
+  it.each([
+    [false, 100, 900],
+    [true, 900, 100],
+  ])('takes thrust from one half of the screen and aim from the other (mirrored: %s)', async (mirrored, moveX, aimX) => {
+    const { read } = await attach({ touch: { mirrored } });
+    touch(canvas, 'pointerdown', 1, moveX, 500);
+    touch(win, 'pointermove', 1, moveX, 400);
+    expect(read()).toMatchObject({ thrustX: 0, thrustZ: -1, firing: false });
+    touch(canvas, 'pointerdown', 2, aimX, 500);
+    touch(win, 'pointermove', 2, aimX + 100, 500);
+    expect(read()).toMatchObject({ thrustZ: -1, aimX: 20, aimZ: 0, firing: true });
+    touch(win, 'pointerup', 1, moveX, 400);
+    touch(win, 'pointerup', 2, aimX, 500);
+    expect(read()).toMatchObject({ thrustZ: 0, firing: false });
+  });
+
+  it('ignores a stick that rests a little off its center, and lets it push gently', async () => {
+    const { read } = await attach();
+    pad = newPad();
+    pad.axes = [0.15, 0, 0, 0];
+    expect(read().thrustX).toBe(0);
+    pad.axes = [0.5, 0, 0, 0];
+    expect(read().thrustX).toBeCloseTo(0.5);
+  });
+
+  it('brakes while the on-screen button is down, until a panel opens', async () => {
+    const { controls, read } = await attach();
+    brake.send('pointerdown');
+    expect(read().braking).toBe(true);
+    controls.release();
+    expect(read().braking).toBe(false);
+  });
+
+  it('aims at the pointer after the mouse moves', async () => {
+    const { read } = await attach();
+    win.send('pointermove', { pointerType: 'mouse', clientX: 750, clientY: 500 });
+    canvas.send('pointerdown', { pointerType: 'mouse', button: 0 });
+    const told = read();
+    expect(told.aimX).toBeGreaterThan(5);
+    expect(told.aimZ).toBeCloseTo(0, 1);
+    expect(told.firing).toBe(true);
+  });
+});
+
 describe('pickedUpgrade', () => {
   it('goes by the key, so Shift and keyboards with shifted digits do not matter', async () => {
     const { pickedUpgrade } = await import('./player-input');
