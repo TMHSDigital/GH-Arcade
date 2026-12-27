@@ -156,6 +156,36 @@ describe('gamepad buttons', () => {
     expect(one.controls.usingGamepad).toBe(true);
   });
 
+  it('keeps each seat on its own pad when the other one drops out', async () => {
+    const { controls: one, scene, pads, frame } = await setup({}, { player: 1 });
+    const { ArcadeControls } = await import('./controls');
+    const two = new ArcadeControls<string>(scene as unknown as Phaser.Scene, undefined, { player: 2 });
+    const seats = () => [one.pad?.index, two.pad?.index];
+    const first = fakePad(0);
+    pads.push(first, fakePad(1));
+    frame();
+    expect(seats()).toEqual([0, 1]);
+    first.connected = false;
+    frame();
+    expect(seats()).toEqual([undefined, 1]);
+    // A replacement goes to the seat without a pad, whatever number the browser gives it.
+    pads.push(fakePad(2));
+    frame();
+    expect(seats()).toEqual([2, 1]);
+  });
+
+  it('gives the seats their pads in order again in the next scene', async () => {
+    const { controls, scene, pads, events, frame } = await setup({}, { player: 1 });
+    const { ArcadeControls } = await import('./controls');
+    pads.push(fakePad(0), fakePad(1));
+    frame();
+    expect(controls.pad?.index).toBe(0);
+    events.emit('shutdown');
+    pads.shift();
+    const next = new ArcadeControls<string>(scene as unknown as Phaser.Scene, undefined, { player: 1 });
+    expect(next.pad?.index).toBe(1);
+  });
+
   it('looks its pad up once a frame, so one plugged in mid-frame counts from the next', async () => {
     const { controls, pads, frame } = await setup();
     frame();

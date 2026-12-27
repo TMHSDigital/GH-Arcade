@@ -23,6 +23,7 @@ Notable changes to GH Arcade, newest first. The site deploys from `main` on ever
 - Screen readers: every game page has a heading, a main landmark and a named canvas, and the menus, the pause menu and the results are read out.
 - Hub: the keyboard keeps its place after a key or gamepad button is changed and when the cards are redrawn.
 - Neon Crates: restoring a backup keeps the level you pasted last.
+- Two-player games: when one gamepad drops out, the other stays with its player, and a new one goes to the seat without a pad.
 
 ## 2026-12-25
 
