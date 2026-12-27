@@ -63,6 +63,7 @@ import {
   steerToward,
   stepFormation,
   stepInterval,
+  stepRemainder,
   waveClearBonus,
   waveStartDrop,
 } from './rules';
@@ -452,5 +453,31 @@ describe('shields', () => {
     expect(sh.cells[2][4]).toBe(true);
     expect(eraseShieldBox(shields, { x: sh.x + 20, y: sh.y + 18, hw: 8, hh: 6 })).toBe(false);
     expect(eraseShieldBox(shields, { x: 5, y: 100, hw: 10, hh: 10 })).toBe(false);
+  });
+});
+
+describe('the march clock', () => {
+  /** The average time between steps over ten minutes of frames of `frameMs`. */
+  function average(interval: number, frameMs: number): number {
+    let timer = 0;
+    let steps = 0;
+    for (let t = 0; t < 600_000; t += frameMs) {
+      timer += frameMs;
+      if (timer < interval) continue;
+      timer = stepRemainder(timer, interval);
+      steps++;
+    }
+    return 600_000 / steps;
+  }
+
+  it.each([30, 60, 120, 144])('keeps its pace at %i Hz', (hz) => {
+    for (const [left, wave] of [[55, 1], [5, 1], [1, 1], [1, 4], [1, 8]]) {
+      const wanted = stepInterval(left, wave);
+      expect(Math.abs(average(wanted, 1000 / hz) / wanted - 1), `${left} left, wave ${wave}`).toBeLessThan(0.02);
+    }
+  });
+
+  it('does not make up the steps a long frame missed', () => {
+    expect(stepRemainder(5000, 70)).toBeLessThan(70);
   });
 });

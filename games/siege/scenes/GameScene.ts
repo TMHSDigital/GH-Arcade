@@ -45,6 +45,7 @@ import {
   steerToward,
   stepFormation,
   stepInterval,
+  stepRemainder,
   waveClearBonus,
   waveStartDrop,
 } from '../rules';
@@ -400,7 +401,7 @@ export class GameScene extends Phaser.Scene {
     const interval = stepInterval(alive.length, this.wave);
     this.stepTimer += deltaMs;
     if (this.stepTimer < interval) return;
-    this.stepTimer = 0;
+    this.stepTimer = stepRemainder(this.stepTimer, interval);
 
     const minX = Math.min(...alive.map((a) => a.img.x - a.img.width / 2));
     const maxX = Math.max(...alive.map((a) => a.img.x + a.img.width / 2));

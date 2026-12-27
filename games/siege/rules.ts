@@ -144,6 +144,14 @@ export function stepInterval(aliensLeft: number, wave: number): number {
 }
 
 /**
+ * What is left on the march's timer after a step. The time beyond the interval carries over, so the
+ * march is as fast on every screen; whole steps a long frame missed are dropped instead of made up.
+ */
+export function stepRemainder(timer: number, interval: number): number {
+  return timer % interval;
+}
+
+/**
  * One step of the march (changing `f` in place). `minX` and `maxX` are the outer edges of the
  * aliens still alive. A step that would cross a side wall drops the formation and turns it round
  * instead. Returns true when it dropped.
