@@ -282,7 +282,7 @@ Every game also supports <kbd>P</kbd> / <kbd>Esc</kbd> / <kbd>Start</kbd> to pau
 | **Neon Circuit** | 10 per tile on a solved board, plus a bonus for each second under par time and for few turns. |
 | **Neon Four** | Against the CPU: a win pays 400 plus 30 for each disc you did not need, ×1, ×2 or ×3 by difficulty. A draw pays 100 × difficulty and the run goes on until you lose. |
 | **Neon Echo** | Each correct step scores more in later rounds, clearing a round adds a bonus, and a brisk first-try repeat adds a perfect bonus. Blitz pays double. |
-| **Sky Guard** | Meteors 25, splitters 40, darts 60, carriers 150, multiplied by the blast chain up to ×8. Clearing a wave adds 100 per standing dome and 2 per point of charge left. Every 4,000 points bring back a fallen dome or bank a spare one. |
+| **Sky Guard** | Meteors 25, splitters 40, darts 60, carriers 150, multiplied by the blast chain up to ×8. Clearing a wave adds 100 per standing dome and 2 per point of charge left. Every 4,000 points earn a spare dome. |
 | **Neon Nonogram** | A solved puzzle scores its size's base points plus a bonus for every second under par. |
 | **Neon Glide** | 1 point per meter plus 10 per orb × the multiplier, which grows every five orbs in a row (max ×8) and resets on a miss. |
 | **Drift Rig** | 1 point per piece of ore. Broken rocks and destroyed enemies pay ore, tougher enemies more. |

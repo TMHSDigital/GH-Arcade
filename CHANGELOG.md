@@ -1,8 +1,12 @@
 # Changelog
 
-Notable changes to GH Arcade, newest first. The site deploys from `main` on every push, so there are no version numbers; entries are grouped by date. The [roadmap](README.md#roadmap) lists what is planned.
+Notable changes to GH Arcade, newest first. The site deploys from `main` on every push, so there are no version numbers; entries are grouped by the date they reached `main`. The [roadmap](README.md#roadmap) lists what is planned.
 
 ## 2026-12-27
+
+### Added
+
+- Neon Pong, Neon Snake and Star Siege: choose PHONES on the title or pause screen to add a phone for either player or both. Player 1 can also play solo, against the CPU or in a daily challenge. Off until the site names a pairing service in `shared/phone-host.ts`.
 
 ### Fixed
 
@@ -28,23 +32,17 @@ Notable changes to GH Arcade, newest first. The site deploys from `main` on ever
 - Neon Stack: a piece can no longer be kept off the stack forever by turning it against the floor.
 - The licenses of the libraries and fonts the site uses are published with it, linked at the bottom of the hub.
 
-## 2026-12-25
-
-### Added
-
-- Neon Pong, Neon Snake and Star Siege: choose PHONES on the title or pause screen to add a phone for either player or both. Player 1 can also play solo, against the CPU or in a daily challenge. Off until the site names a pairing service in `shared/phone-host.ts`.
-
-## 2026-12-24
-
-### Added
-
-- Drift Rig: a mining rig with real momentum in an asteroid field. Match speed with a rock to drill it, collect the ore, fit upgrades and hold off a growing swarm. It moved here from its own repository and gained touch and gamepad controls, a pause menu, sound, best scores and four trophies. It is the first game here that runs on three.js instead of Phaser.
-
-## 2026-12-21
+## 2026-12-26
 
 ### Fixed
 
 - Hub: gamepad players can focus and open past Daily replay links in the Trophies panel.
+
+## 2026-12-25
+
+### Added
+
+- Drift Rig: a mining rig with real momentum in an asteroid field. Match speed with a rock to drill it, collect the ore, fit upgrades and hold off a growing swarm. It moved here from its own repository and gained touch and gamepad controls, a pause menu, sound, best scores and four trophies. It is the first game here that runs on three.js instead of Phaser.
 
 ## 2026-12-20
 
@@ -52,13 +50,11 @@ Notable changes to GH Arcade, newest first. The site deploys from `main` on ever
 
 - Hub: open trophies directly from a game card or jump between games in the Trophies panel.
 
-## 2026-12-11
-
 ### Fixed
 
 - Cycling the speed setting while paused no longer disqualifies a run played entirely at full speed, and a full-speed rematch is not marked assisted by the previous match.
 
-## 2026-12-06
+## 2026-12-07
 
 ### Fixed
 
