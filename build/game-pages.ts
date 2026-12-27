@@ -101,7 +101,7 @@ export function shareTags(page: { title: string; description: string; path: stri
 export function gamePageTags(game: GameInfo): HtmlTagDescriptor[] {
   const { slug, title } = game;
   return [
-    { tag: 'meta', attrs: { name: 'viewport', content: 'width=device-width, initial-scale=1.0, user-scalable=no' }, injectTo: 'head' },
+    { tag: 'meta', attrs: { name: 'viewport', content: 'width=device-width, initial-scale=1.0' }, injectTo: 'head' },
     { tag: 'meta', attrs: { name: 'theme-color', content: '#05050d' }, injectTo: 'head' },
     { tag: 'title', children: `${escapeHtml(title)} · GH Arcade`, injectTo: 'head' },
     ...shareTags({

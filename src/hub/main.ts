@@ -46,6 +46,7 @@ function card(game: GameEntry, isLastPlayed: boolean): HTMLLIElement {
 
   const best = cardBest(getHighScore(game.slug), bestLabels[game.slug]);
   const trophies = trophyProgress(game.slug);
+  const trophyLabel = `Trophies ${trophies.unlocked}/${trophies.total}`;
   // Games with a daily challenge say whether today's has been played (the day is the UTC date, as in the games).
   // A day counts as played from its first finished run, even one that scored nothing.
   const hasDaily = game.tags.includes(DAILY_TAG);
@@ -74,8 +75,8 @@ function card(game: GameEntry, isLastPlayed: boolean): HTMLLIElement {
       <span class="play">Play</span>
     </a>
     <button class="trophies card-trophies" type="button" data-trophy-game="${escapeHtml(game.slug)}"
-      aria-label="${escapeHtml(game.title)} trophies, ${trophies.unlocked} of ${trophies.total} unlocked">
-      Trophies ${trophies.unlocked}/${trophies.total}
+      aria-label="${trophyLabel}, ${escapeHtml(game.title)}">
+      ${trophyLabel}
     </button>`;
   return li;
 }
