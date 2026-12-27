@@ -22,6 +22,8 @@ const KEY = { enter: 13, shift: 16, space: 32, w: 87 };
 let win: Target & { innerWidth: number; innerHeight: number };
 let canvas: Target;
 let brake: Target;
+/** How many stick rings are on the page. */
+let rings: number;
 let pad: { connected: boolean; buttons: { pressed: boolean }[]; axes: number[] } | null;
 
 /** The controls on a stubbed page, with a rig at rest at the origin. */
@@ -55,6 +57,9 @@ beforeEach(() => {
   canvas = new Target();
   brake = new Target();
   pad = null;
+  rings = 0;
+  const ring = () => ({ style: {}, remove: () => void rings-- });
+  vi.stubGlobal('document', { createElement: ring, body: { append: () => void rings++ } });
   vi.stubGlobal('window', win);
   vi.stubGlobal('navigator', { getGamepads: () => [pad], vibrate: vi.fn() });
 });
@@ -116,6 +121,7 @@ describe('keys held through an upgrade draft', () => {
     expect(read()).toMatchObject({ thrustZ: -1, firing: true });
     key('keyup', KEY.w, KEY.shift);
     expect(read()).toMatchObject({ thrustZ: 0, firing: false });
+    expect(rings).toBe(0);
   });
 
   it('are let go when the window loses the focus, since their release is never seen', async () => {
@@ -161,6 +167,7 @@ describe('what the simulation is told', () => {
     touch(canvas, 'pointerdown', 2, aimX, 500);
     touch(win, 'pointermove', 2, aimX + 100, 500);
     expect(read()).toMatchObject({ thrustZ: -1, aimX: 20, aimZ: 0, firing: true });
+    expect(rings).toBe(2);
     touch(win, 'pointerup', 1, moveX, 400);
     touch(win, 'pointerup', 2, aimX, 500);
     expect(read()).toMatchObject({ thrustZ: 0, firing: false });
@@ -191,6 +198,36 @@ describe('what the simulation is told', () => {
     expect(told.aimX).toBeGreaterThan(5);
     expect(told.aimZ).toBeCloseTo(0, 1);
     expect(told.firing).toBe(true);
+  });
+});
+
+describe('the gamepad in a panel', () => {
+  /** Presses one button in a menu and says what it did. */
+  async function menu(padBindings: object, button: number) {
+    installMemoryStorage({ 'gh-arcade:settings': JSON.stringify({ padBindings }) });
+    vi.resetModules();
+    const read = (await import('./player-input')).createPadMenu();
+    pad = newPad();
+    read();
+    press(button, true);
+    return read();
+  }
+
+  it('chooses with the button Action was moved to, and with A', async () => {
+    const onX = { action: { button: 2, label: 'X' } };
+    expect(await menu(onX, 2)).toMatchObject({ select: true });
+    expect(await menu(onX, 0)).toMatchObject({ select: true });
+  });
+
+  it('leaves A alone once it pauses', async () => {
+    expect(await menu({ action: { button: 2, label: 'X' }, pause: { button: 0, label: 'A' } }, 0)).toMatchObject({ select: false, pause: true });
+  });
+
+  it('moves with rebound directions and with the d-pad', async () => {
+    const onY = { down: { button: 3, label: 'Y' } };
+    expect(await menu(onY, 3)).toMatchObject({ move: 1 });
+    expect(await menu(onY, 13)).toMatchObject({ move: 1 });
+    expect(await menu(onY, 12)).toMatchObject({ move: -1 });
   });
 });
 

@@ -87,8 +87,20 @@
   position: absolute;
   right: var(--edge);
   bottom: calc(6rem + env(safe-area-inset-bottom));
-  padding: 1.1rem 1.4rem;
+  /* The arcade's button size setting, 1 at the default. */
+  padding: calc(1.1rem * var(--scale, 1)) calc(1.4rem * var(--scale, 1));
+  font-size: calc(13px * var(--scale, 1));
   touch-action: none;
+}
+
+/* Where a finger went down to steer or aim (player-input.ts). */
+.stick-ring {
+  position: fixed;
+  translate: -50% -50%;
+  border: 1px solid var(--steel);
+  border-radius: 50%;
+  opacity: 0.35;
+  pointer-events: none;
 }
 
 /* Left-handed layout: the aim stick, and the brake with it, is on the left. */

@@ -67,6 +67,7 @@ function start(): void {
     announcePause({ paused: mode === 'paused', available: inRun });
     brake.hidden = mode !== 'playing' || !isTouchDevice();
     brake.classList.toggle('mirrored', getSettings().touch.mirrored);
+    brake.style.setProperty('--scale', String(getSettings().touch.scale));
     canvas.classList.toggle('aiming', mode === 'playing');
     controls.release();
   };

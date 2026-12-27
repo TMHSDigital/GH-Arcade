@@ -1,3 +1,5 @@
+import { keyStep, selectKeys } from './panel-keys';
+
 /** One choice in a panel: a button, or a link when it has an address. */
 export interface PanelItem {
   label: string;
@@ -101,11 +103,11 @@ export function createPanel(root: HTMLElement): Panel {
   // and again for a key still held from the fight.
   window.addEventListener('keydown', (e) => {
     if (!panel.isOpen()) return;
-    const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key];
-    if (step !== undefined) {
-      // An arrow still held from the fight must not spin through the cards.
+    const step = keyStep(e.keyCode);
+    if (step !== 0) {
+      // A direction still held from the fight must not spin through the cards.
       if (!e.repeat) panel.move(step);
-    } else if (e.key === 'Enter' || e.key === ' ') {
+    } else if (selectKeys().includes(e.keyCode)) {
       if (!e.repeat && root.contains(document.activeElement)) panel.select();
       else if (!root.contains(document.activeElement)) return;
     } else return;

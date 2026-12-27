@@ -48,10 +48,12 @@ let now: number;
 let panel: Panel;
 let chosen: string[];
 
+const CODES: Record<string, number> = { ' ': 32, Enter: 13, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 };
+
 /** Presses a key; true when the panel kept it from the browser. */
 function key(name: string, more: object = {}): boolean {
   const preventDefault = vi.fn();
-  onKeyDown({ key: name, repeat: false, preventDefault, ...more });
+  onKeyDown({ key: name, keyCode: CODES[name] ?? name.charCodeAt(0), repeat: false, preventDefault, ...more });
   return preventDefault.mock.calls.length > 0;
 }
 

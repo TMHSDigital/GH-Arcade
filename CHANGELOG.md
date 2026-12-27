@@ -18,6 +18,7 @@ Notable changes to GH Arcade, newest first. The site deploys from `main` on ever
 - Merging a backup keeps the Breakout level you drew on this device instead of mixing it with the one in the backup.
 - Drift Rig: the rig and the field no longer shake on screens faster than 60 Hz or with the speed assist on.
 - Drift Rig: a Fullscreen button, as in every other game, and the page's Pause button turns into Resume while the game is paused.
+- Drift Rig: its menus follow your own keys and gamepad buttons, the Brake button follows the touch button size, each finger's stick shows where it started, and the colorblind palette works. Haulers no longer have the color of ore.
 
 ## 2026-12-25
 
