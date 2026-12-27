@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { clearRecentUnlocks } from './achievements';
+import { announce } from './announce';
 import type { ArcadeControls } from './controls';
 import { isTouchDevice } from './device';
 import { markRunStart, notePlayedFrame } from './frame';
@@ -259,6 +260,9 @@ export class PauseController {
     const settings = page === 'settings';
     const touch = page === 'touch';
     const extra = page === 'extra';
+    const title = touch ? 'TOUCH CONTROLS' : settings ? 'SETTINGS' : extra ? this.opts.page!.label : 'PAUSED';
+    // Before the menu below says which option it is on.
+    announce(page === 'none' ? 'RESUMED' : title);
     // Disable before enabling, so the newly shown page starts with a clean selection.
     if (!main) this.menu.setEnabled(false);
     if (!settings) this.settingsMenu.setEnabled(false);
@@ -276,7 +280,7 @@ export class PauseController {
       this.refreshTouch();
       this.touchMenu?.setEnabled(true);
     }
-    this.title.setText(touch ? 'TOUCH CONTROLS' : settings ? 'SETTINGS' : extra ? this.opts.page!.label : 'PAUSED');
+    this.title.setText(title);
     this.hint.setText(touch ? 'SIZE AND LAYOUT CHANGE WHEN THE GAME RESTARTS' : settings ? this.settingsHint() : extra ? '' : this.resumeHint);
   }
 

@@ -1,3 +1,4 @@
+import { announce } from '../../../shared/announce';
 import { keyStep, selectKeys } from './panel-keys';
 
 /** One choice in a panel: a button, or a link when it has an address. */
@@ -76,7 +77,7 @@ export function createPanel(root: HTMLElement): Panel {
 
   const panel: Panel = {
     show(content) {
-      const title = text('h1', 'panel-title', content.title);
+      const title = text('h2', 'panel-title', content.title);
       title.id = 'panel-title';
       const list = document.createElement('div');
       list.className = 'panel-items';
@@ -85,6 +86,8 @@ export function createPanel(root: HTMLElement): Panel {
       root.className = content.layout ?? 'list';
       root.replaceChildren(title, ...(content.lines ?? []).map((line) => text('p', 'panel-line', line)), list);
       root.hidden = false;
+      // The dialog's name and the focused item are read out by themselves; the text between them is not.
+      for (const line of content.lines ?? []) announce(line);
       openedAt = performance.now();
       items()[0]?.focus();
     },

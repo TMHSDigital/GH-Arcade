@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { nameCanvas } from './announce';
 import { bootPage, followGameSpeed } from './boot';
 import { hideLoader, initGameChrome, showBootError } from './chrome';
 import { markRunStart, simDelta } from './frame';
@@ -73,7 +74,10 @@ function createArcadeGame(opts: ArcadeGameOptions): Phaser.Game {
   });
   applyGameSpeed(game);
   // Swap the page's "loading" placeholder for the game once its first frame is drawn.
-  game.events.once(Phaser.Core.Events.POST_RENDER, hideLoader);
+  game.events.once(Phaser.Core.Events.POST_RENDER, () => {
+    nameCanvas(game.canvas);
+    hideLoader();
+  });
   // Handy for debugging and automated tests in `npm run dev`; stripped from production builds.
   if (import.meta.env.DEV) (window as unknown as { game: Phaser.Game }).game = game;
   return game;

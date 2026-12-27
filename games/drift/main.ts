@@ -1,6 +1,7 @@
 import '../../shared/game-shell.css';
 import './styles.css';
 import { clearRecentUnlocks, getHighScore, trophiesFor } from '../../shared/achievements';
+import { nameCanvas } from '../../shared/announce';
 import { bootPage, followGameSpeed } from '../../shared/boot';
 import { hideLoader, initGameChrome } from '../../shared/chrome';
 import { isTouchDevice } from '../../shared/device';
@@ -50,6 +51,7 @@ function start(): void {
   const brake = document.getElementById('brake') as HTMLButtonElement;
   const panel = createPanel(document.getElementById('panel') as HTMLElement);
 
+  nameCanvas(canvas);
   const view = createScene(canvas);
   const controls = attachPlayerInput(canvas, brake, view);
   const padMenu = createPadMenu();
