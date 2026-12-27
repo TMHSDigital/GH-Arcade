@@ -104,7 +104,7 @@ export const CUSTOM_LEVEL_KEY = 'breakout:custom-level';
 
 /**
  * The saved shape of a grid: its bricks only, as `"<row>:<col>": hits`. An object of numbers, so the
- * arcade's backups carry it, and a merge of two devices keeps the tougher brick of each cell.
+ * arcade's backups carry it; a merge keeps the level drawn on this device.
  */
 export function gridToSaved(grid: Grid): Record<string, number> {
   const saved: Record<string, number> = {};
