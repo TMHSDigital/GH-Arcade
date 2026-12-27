@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { freshModules, installMemoryStorage, installWindow } from './test-utils';
 
@@ -463,5 +466,14 @@ describe('seat keys for two-player modes', () => {
     settings.updateSettings({ seatBindings: { 1: { left: { code: 74, label: 'J' } } } });
     expect(settings.seatHelpKeys(1, ['up', 'left', 'down', 'right'], 'WASD')).toBe('W, J, S, D');
     expect(settings.seatHelpKeys(2, 'left', 'arrows')).toBe('arrows');
+  });
+
+  it('no game writes the keys of a seat as fixed text', () => {
+    const games = fileURLToPath(new URL('../games', import.meta.url));
+    const sources = readdirSync(games, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'));
+    const fixed = /\bP[12]:? (WASD|[A-Z] [A-Z]\b|arrows|[←→↑↓])/i;
+    expect(fixed.test('P1: WASD / PAD 1')).toBe(true);
+    expect(sources.length).toBeGreaterThan(100);
+    expect(sources.filter((file) => fixed.test(readFileSync(join(games, file), 'utf8')))).toEqual([]);
   });
 });
