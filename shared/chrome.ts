@@ -4,6 +4,7 @@ import { PAUSE_REQUEST_EVENT, PAUSE_STATE_EVENT, type PauseState } from './pause
 import { STORAGE_PREFIX } from './storage';
 import { toolbarStrip } from './toolbar-strip';
 import { keepScreenAwake } from './wake-lock';
+import { letZoomOut } from './zoom-out';
 
 export { hideLoader, showBootError } from './loader';
 
@@ -17,6 +18,7 @@ export { hideLoader, showBootError } from './loader';
 export function initGameChrome(aspect?: number): void {
   if (aspect !== undefined) keepToolbarClear(aspect);
   givePageKeysBack();
+  letZoomOut();
 
   const bar = document.createElement('div');
   bar.className = 'game-toolbar';

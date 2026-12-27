@@ -30,6 +30,11 @@ html, body {
   touch-action: none;
 }
 
+/* Zoomed in, two fingers on the game zoom and move the page (shared/zoom-out.ts). */
+.zoomed #game canvas {
+  touch-action: pinch-zoom;
+}
+
 .back-to-arcade {
   position: fixed;
   top: 12px;
