@@ -1,4 +1,4 @@
-import { linkedDay } from './modes';
+import { linkedDay, modeAsked } from './modes';
 import { isRecord, loadJSON, saveJSON, savedNumber, STORAGE_PREFIX } from './storage';
 
 /**
@@ -259,6 +259,21 @@ export function dailyRunFrom(
   if (linked) linkedDayPlayed = true;
   const day = linked ?? today;
   return { day, past: day !== today, rng: (part) => dailyRng(game, day, part) };
+}
+
+/**
+ * The menu options of a game with an unfinished board saved, for `buildMenu`'s `modes`: CONTINUE and
+ * NEW GAME. When the page address asks for a daily challenge the saved board is not (`savedDay` is
+ * its day, or null for a normal one), DAILY stands between them, and the address selects it.
+ */
+export function continueModes(savedDay: string | null, search: string = typeof location === 'undefined' ? '' : location.search) {
+  const today = dailySeed();
+  const asked = modeAsked(search, DAILY_MODE_LABEL) ? (linkedDay(search, today, DAILY_KEEP) ?? today) : null;
+  return [
+    { label: 'CONTINUE', data: { resume: true } },
+    ...(asked !== null && asked !== savedDay ? [{ label: DAILY_MODE_LABEL, data: { daily: true } }] : []),
+    { label: 'NEW GAME', data: { fresh: true } },
+  ];
 }
 
 /** Random choices for one part of a run. */
