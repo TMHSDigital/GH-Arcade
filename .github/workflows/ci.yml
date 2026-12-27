@@ -16,6 +16,8 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # A hung step is stopped here instead of after GitHub's six hours.
+    timeout-minutes: 10
     strategy:
       matrix:
         node-version: ['22.13.0', '24']

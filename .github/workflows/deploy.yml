@@ -16,6 +16,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # A hung step is stopped here instead of after GitHub's six hours.
+    timeout-minutes: 10
     permissions:
       contents: read
       # configure-pages reads the Pages site settings.
@@ -42,6 +44,8 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    # A hung step is stopped here instead of after GitHub's six hours.
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
