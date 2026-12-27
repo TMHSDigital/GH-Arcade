@@ -19,7 +19,8 @@ vi.mock('./menu', () => ({
     }
   },
 }));
-vi.mock('./sfx', () => ({ tone: () => undefined, playNotes: () => undefined, SUCCESS_NOTES: [] }));
+const jingles = vi.hoisted(() => ({ played: 0 }));
+vi.mock('./sfx', () => ({ tone: () => undefined, playNotes: () => void jingles.played++, SUCCESS_NOTES: [] }));
 vi.mock('./toast', () => ({ showToast: () => undefined }));
 vi.mock('./touch', () => ({ isTouchDevice: () => false }));
 // What the turn screens draw and where they go next, for the TURNS tests.
@@ -269,6 +270,18 @@ describe('trophyLine', () => {
     expect(trophyLine(trophies('First'))).toBe('TROPHY: FIRST');
     expect(trophyLine(trophies('First', 'Second'))).toBe('TROPHY: FIRST, SECOND');
     expect(trophyLine(trophies('First', 'Second', 'Third'))).toBe('TROPHY: FIRST, SECOND +1 MORE');
+  });
+});
+
+describe('showMatchResult', () => {
+  it('plays the jingle for a winner, and not for a run that ended in a loss', async () => {
+    const { showMatchResult } = await fresh();
+    const result = { gameId: 'breakout', title: 'GAME OVER', color: 0, tally: '120', rematchData: {} };
+    jingles.played = 0;
+    showMatchResult(fakeScene().scene, [], { ...result, jingle: false });
+    expect(jingles.played).toBe(0);
+    showMatchResult(fakeScene().scene, [], result);
+    expect(jingles.played).toBe(1);
   });
 });
 

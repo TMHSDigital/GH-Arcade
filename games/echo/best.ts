@@ -19,21 +19,31 @@ export function parseBests(raw: unknown): ModeBests {
   return { classic: savedNumber(data.classic), blitz: savedNumber(data.blitz) };
 }
 
-/** The bests after a run in `mode` scored `score`, and whether that run set a new one. */
-export function withScore(bests: ModeBests, mode: ModeName, score: number): { bests: ModeBests; isBest: boolean } {
-  const isBest = score > bests[mode];
-  return { bests: isBest ? { ...bests, [mode]: score } : bests, isBest };
+/**
+ * The bests after a run in `mode` scored `score`, and whether to call that a new best. Bests per
+ * mode came later than the arcade's best score (`arcadeBest`), so the first one kept for a mode is
+ * only called new when it beats that as well.
+ */
+export function withScore(bests: ModeBests, mode: ModeName, score: number, arcadeBest: number): { bests: ModeBests; isBest: boolean } {
+  if (score <= bests[mode]) return { bests, isBest: false };
+  return { bests: { ...bests, [mode]: score }, isBest: bests[mode] > 0 || score > arcadeBest };
+}
+
+/** The best to show for a mode: its own, or the arcade's until it has one. */
+export function shownBest(bests: ModeBests, mode: ModeName, arcadeBest: number): number {
+  return bests[mode] || arcadeBest;
 }
 
 export function loadBests(): ModeBests {
   return parseBests(loadJSON<unknown>(MODE_BEST_KEY, {}));
 }
 
-/** Saves the run's score if it beats the mode's best. Returns true for a new best. */
-export function recordModeScore(mode: ModeName, score: number): boolean {
+/** Saves the run's score if it beats the mode's best. Returns true for a new best. `arcadeBest` is the arcade's best score from before this run. */
+export function recordModeScore(mode: ModeName, score: number, arcadeBest: number): boolean {
   if (!countsAsRecord()) return false;
-  const { bests, isBest } = withScore(loadBests(), mode, score);
-  if (isBest) saveJSON(MODE_BEST_KEY, bests);
+  const before = loadBests();
+  const { bests, isBest } = withScore(before, mode, score, arcadeBest);
+  if (bests !== before) saveJSON(MODE_BEST_KEY, bests);
   return isBest;
 }
 

@@ -32,7 +32,7 @@ const slowTheRun = () => {
 describe('records a game keeps for itself', () => {
   const saves: Record<string, () => void> = {
     'a best time (Mines, Nonogram)': () => bestTimes('mines:best-times', ['easy']).save('easy', 42),
-    'an Echo mode best': () => recordEcho('classic', 900),
+    'an Echo mode best': () => recordEcho('classic', 900, 0),
     'a Match mode best': () => recordMatch('moves', 900),
     'a Golf best round': () => recordRound(27, 0),
   };

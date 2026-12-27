@@ -207,6 +207,8 @@ export function initHubNavigation(): void {
   let heldDir = '';
   let heldSince = 0;
   let lastRepeat = 0;
+  /** Whether a row of the settings was waiting for a button or key in the last frame. */
+  let wasWaiting = false;
 
   // The loop only runs while a gamepad is connected, so a hub without one goes idle.
   let polling = false;
@@ -233,10 +235,14 @@ export function initHubNavigation(): void {
       if (b(PAD.lb)) down.add('lb');
       if (b(PAD.rb)) down.add('rb');
       if (b(PAD.start)) down.add('start');
-      const pressed = (k: string) => down.has(k) && !prev.has(k);
-
       const dialog = openDialog();
       const waiting = dialog?.querySelector<HTMLElement>('.rebind.listening') ?? null;
+      // The press that answers a waiting row may have been taken earlier in this frame, so the row no
+      // longer waits: that press is spent, and must not also close the dialog or press something in it.
+      const answered = wasWaiting && !waiting;
+      wasWaiting = waiting !== null;
+      const pressed = (k: string) => !answered && down.has(k) && !prev.has(k);
+
       if (dialog && waiting) {
         // While Settings waits for a gamepad button to bind (src/hub/pad-bindings.ts), every press is
         // an answer. A key binding waits for a key instead, so B stands in for Escape and cancels it.
@@ -258,7 +264,7 @@ export function initHubNavigation(): void {
         if (pressed('start')) document.querySelector<HTMLButtonElement>('#open-settings')?.click();
       }
       // Directions move between cards, or between the controls of an open panel.
-      if (!waiting) {
+      if (!waiting && !answered) {
         const dir = ['left', 'right', 'up', 'down'].find((d) => down.has(d)) ?? '';
         if (dir && dir !== heldDir) {
           heldDir = dir;

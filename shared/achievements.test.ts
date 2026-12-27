@@ -396,6 +396,16 @@ describe('runs slowed by the speed assist', () => {
   });
 });
 
+describe('collectorsEarned', () => {
+  it('counts only the trophies of this build', async () => {
+    const { a } = await fresh();
+    const made = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`gone.trophy-${i}`, 1]));
+    expect(a.collectorsEarned(made)).toEqual([]);
+    const own = a.TROPHIES.filter((t) => t.collects === undefined).slice(0, 10);
+    expect(a.collectorsEarned(Object.fromEntries(own.map((t) => [t.id, 1])))).toHaveLength(1);
+  });
+});
+
 describe('persistence', () => {
   it('saves under gh-arcade:trophies and reloads it', async () => {
     const { a, storage } = await fresh();

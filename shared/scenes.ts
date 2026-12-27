@@ -248,6 +248,8 @@ export interface MatchResultOptions {
   tally: string;
   /** Data the Game scene is restarted with for a rematch. */
   rematchData: object;
+  /** Pass false to leave out the winner's jingle, for a run that ended in a loss. */
+  jingle?: boolean;
 }
 
 /**
@@ -267,7 +269,7 @@ export function showMatchResult(
   neonText(scene, width / 2, 270, opts.tally, 28, NEON.white).setDepth(41);
   if (earned.length) neonText(scene, width / 2, 330, trophyLine(earned), 11, NEON.green).setDepth(41);
   for (const line of [opts.title, opts.tally, ...(earned.length ? [trophyLine(earned)] : [])]) announce(line);
-  playNotes(scene, SUCCESS_NOTES, { stepMs: 110, duration: 0.18, type: 'triangle', volume: 0.09 });
+  if (opts.jingle !== false) playNotes(scene, SUCCESS_NOTES, { stepMs: 110, duration: 0.18, type: 'triangle', volume: 0.09 });
   // Short delay so the input that ended the match doesn't instantly pick an option.
   scene.time.delayedCall(700, () => {
     let chosen = false;

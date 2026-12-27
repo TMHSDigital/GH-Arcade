@@ -8,6 +8,7 @@ import { generatePuzzle } from '../games/nonogram/generator';
 import { gameToSaved as nonogramToSaved, loadSavedGame as loadNonogramGame } from '../games/nonogram/saved';
 import { GAMES } from '../games/registry';
 import { exportBackup, GAME_SAVE_KEYS, importBackup, mergeBackup } from './backup';
+import { TROPHIES } from './achievements';
 import { createRng } from './rng';
 import { freshModules, installMemoryStorage, installWindow } from './test-utils';
 
@@ -199,7 +200,8 @@ describe('mergeBackup', () => {
   });
 
   it('unlocks Trophy Case when the two saves hold ten trophies between them', () => {
-    const ids = (from: number, to: number) => Object.fromEntries(Array.from({ length: to - from }, (_, i) => [`game${from + i}.trophy`, 100 + from + i]));
+    const own = TROPHIES.filter((t) => t.game !== 'arcade');
+    const ids = (from: number, to: number) => Object.fromEntries(own.slice(from, to).map((t, i) => [t.id, 100 + from + i]));
     const storage = installMemoryStorage({ 'gh-arcade:trophies': JSON.stringify({ version: 1, unlocked: ids(0, 6), counters: {}, games: {} }) });
     expect(mergeBackup(file({ trophies: { version: 1, unlocked: ids(6, 10), counters: {}, games: {} } })).ok).toBe(true);
     expect(Object.keys(trophies(storage).unlocked)).toHaveLength(11);

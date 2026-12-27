@@ -190,7 +190,8 @@ export function unlockedAt(id: string): number | undefined {
  * not hold yet: each needs that many other trophies unlocked. Backup merges use it too.
  */
 export function collectorsEarned(unlocked: Readonly<Record<string, number>>): string[] {
-  const held = Object.keys(unlocked);
+  // A save can hold trophies this build does not have (a removed one, or a made-up id in a backup).
+  const held = TROPHIES.map((t) => t.id).filter((id) => id in unlocked);
   return TROPHIES.filter((t) => t.collects !== undefined && !(t.id in unlocked) && held.filter((k) => k !== t.id).length >= t.collects).map((t) => t.id);
 }
 
