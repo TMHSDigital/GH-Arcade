@@ -61,8 +61,8 @@ export function licenses(root: string): Plugin {
     generateBundle(_options, bundle) {
       const modules = Object.values(bundle).flatMap((out) => (out.type === 'chunk' ? Object.keys(out.modules) : []));
       const dirs = new Set(modules.map(packageDir).filter((dir) => dir !== null));
-      // The service worker is generated after the bundle, from Workbox's own files.
-      dirs.add(resolve(root, 'node_modules/workbox-build').replaceAll('\\', '/'));
+      // The service worker is bundled after the pages, from Workbox's own files.
+      for (const name of ['core', 'precaching', 'routing', 'strategies']) dirs.add(resolve(root, `node_modules/workbox-${name}`).replaceAll('\\', '/'));
       const packages = [...dirs].map(packageNotice).sort((a, b) => a.name.localeCompare(b.name));
       this.emitFile({ type: 'asset', fileName: LICENSES_FILE, source: licensesText([...packages, ...fontNotices(resolve(root, 'shared/fonts'))]) });
     },

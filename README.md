@@ -449,7 +449,7 @@ Every push to `main` publishes the site automatically:
 
 1. **Push** to `main` triggers the [deploy workflow](.github/workflows/deploy.yml).
 2. **GitHub Actions** installs dependencies with `npm ci`, then runs `npm run lint`, `npm test`, `npm run build` and `npm run boot-check`.
-3. **The build** type-checks the code, bundles the hub plus every `games/*/index.html` with Vite, and generates a service worker that precaches all of it.
+3. **The build** type-checks the code, bundles the hub plus every `games/*/index.html` with Vite, and builds the service worker ([`src/sw/sw.ts`](src/sw/sw.ts)) that precaches all of it and checks each saved file against the build before using it.
 4. **GitHub Pages** serves `dist/` at [tmhsdigital.github.io/GH-Arcade](https://tmhsdigital.github.io/GH-Arcade/). After the first visit, the service worker serves every page and game offline and picks up updates automatically.
 
 <details>

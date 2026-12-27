@@ -41,6 +41,7 @@ Notable changes to GH Arcade, newest first. The site deploys from `main` on ever
 - Runs slowed by the speed assist count as plays and have their own top five, shown in the Trophies panel and on the game-over screen. Best scores, daily results and trophies stay as they were.
 - Neon Mines and Neon Nonogram: a daily link opens on DAILY also when an unfinished board is saved. CONTINUE stays beside it.
 - Neon Echo no longer calls a first run a new best when the arcade best is higher, a lost Breakout custom level no longer plays the winner's jingle, Trophy Case counts only real trophies, and choosing B for a gamepad action keeps the settings open.
+- The arcade checks each file it saved for offline play against the build before using it, and loads a damaged one again. An update is only saved when every file in it is the right version.
 
 ## 2026-12-25
 
