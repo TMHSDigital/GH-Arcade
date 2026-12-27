@@ -1,12 +1,12 @@
 import Phaser from 'phaser';
-import { clearRecentUnlocks, getHighScore, recordDailyPlay, TOP_SIZE, type Trophy } from './achievements';
+import { clearRecentUnlocks, getAssistScores, getHighScore, recordDailyPlay, TOP_SIZE, type Trophy } from './achievements';
 import { announce } from './announce';
 import { ArcadeControls } from './controls';
 import { markRunStart, runAssisted } from './frame';
 import { OptionMenu } from './menu';
 import { modeIndex, modeQuery, withoutDay } from './modes';
 import { DAILY_MODE_LABEL, dailyResult, pastDailyLine, playedDaily, takeLinkedDayPlayed } from './rng';
-import { finishRun } from './run-record';
+import { finishAssistedRun, finishRun } from './run-record';
 import { playNotes, SUCCESS_NOTES } from './sfx';
 import { keyLabel } from './settings';
 import { canShare, resultText, shareResult } from './share';
@@ -138,10 +138,7 @@ export const ASSIST_LINE = 'ASSIST RUN: NO RECORDS';
  */
 export function recordGameOver(data: GameOverData): { isRecord: boolean; rank: number; earned: Trophy[]; detail?: string } {
   // The assist mark is read when the run ends (endRun); by now the game-over screen has reset it.
-  if (data.assisted) {
-    clearRecentUnlocks();
-    return { isRecord: false, rank: 0, earned: [], detail: ASSIST_LINE };
-  }
+  if (data.assisted) return { ...finishAssistedRun(data.gameId, data.score), detail: ASSIST_LINE };
   let detail = data.detail;
   if (data.daily && data.dailyPast) detail = pastDailyLine(data.daily);
   else if (data.daily) {
@@ -340,7 +337,7 @@ export class ArcadeGameOverScene extends Phaser.Scene {
     } else {
       // Not a record, but a run that made the game's top scores still gets a mention.
       const placed = rank > 1 ? `NO. ${rank} IN YOUR TOP ${TOP_SIZE}   ` : '';
-      const best = `${placed}BEST ${getHighScore(data.gameId).toLocaleString()}`;
+      const best = data.assisted ? `ASSIST BEST ${(getAssistScores(data.gameId)[0]?.score ?? 0).toLocaleString()}` : `${placed}BEST ${getHighScore(data.gameId).toLocaleString()}`;
       neonText(this, width / 2, 315, best, 14, NEON.yellow);
       announce(best);
     }

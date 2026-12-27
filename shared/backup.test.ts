@@ -231,6 +231,18 @@ describe('mergeBackup', () => {
     });
   });
 
+  it('combines the scores of assist runs apart from the others, and keeps the plays at full speed', () => {
+    const storage = installMemoryStorage({
+      'gh-arcade:trophies': JSON.stringify({ version: 1, games: { snake: { plays: 5, assistedPlays: 5 }, hop: { plays: 2 } }, assist: { snake: [{ score: 40, at: 1 }] } }),
+    });
+    expect(mergeBackup(file({ trophies: { version: 1, games: { snake: { plays: 3, assistedPlays: 1 } }, assist: { snake: [{ score: 90, at: 2 }, { score: 40, at: 1 }] } } })).ok).toBe(true);
+    const merged = trophies(storage);
+    expect(merged.games.snake).toMatchObject({ plays: 5, assistedPlays: 3 });
+    expect(merged.games.hop.assistedPlays).toBeUndefined();
+    expect(merged.assist).toEqual({ snake: [{ score: 90, at: 2 }, { score: 40, at: 1 }] });
+    expect(merged.top).toEqual({});
+  });
+
   it('keeps a score table to five entries', () => {
     const table = (scores: number[]) => ({ top: { snake: scores.map((score, i) => ({ score, at: i + 1 })) } });
     const storage = installMemoryStorage({ 'gh-arcade:trophies': JSON.stringify(table([90, 70, 50, 30])) });

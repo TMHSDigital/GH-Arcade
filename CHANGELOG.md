@@ -38,6 +38,7 @@ Notable changes to GH Arcade, newest first. The site deploys from `main` on ever
 
 - Hub: gamepad players can focus and open past Daily replay links in the Trophies panel.
 - Runs slowed by the speed assist no longer change the bests, best times and streaks a game keeps for itself, as the settings promise. Records you already have stay.
+- Runs slowed by the speed assist count as plays and have their own top five, shown in the Trophies panel and on the game-over screen. Best scores, daily results and trophies stay as they were.
 
 ## 2026-12-25
 

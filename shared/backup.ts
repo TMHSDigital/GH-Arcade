@@ -204,20 +204,27 @@ function mergeTrophies(here: unknown, there: unknown): Record<string, unknown> {
       best: Math.max(count(ga.best), count(gb.best)),
       totalScore: Math.max(count(ga.totalScore), count(gb.totalScore)),
     };
+    // Whichever side played more at full speed keeps those plays, so "play every game" loses nothing.
+    const fullSpeed = Math.max(count(ga.plays) - count(ga.assistedPlays), count(gb.plays) - count(gb.assistedPlays));
+    if (stats.plays > fullSpeed) stats.assistedPlays = stats.plays - fullSpeed;
     const lastPlayed = Math.max(count(ga.lastPlayed), count(gb.lastPlayed));
     if (lastPlayed) stats.lastPlayed = lastPlayed;
     games[slug] = stats;
   }
 
-  const top: Record<string, { score: number; at: number }[]> = {};
-  for (const slug of keysOf(a.top, b.top)) {
-    const lists = [isRecord(a.top) ? a.top[slug] : [], isRecord(b.top) ? b.top[slug] : []];
-    // The same run can be in both saves (a backup made on this device earlier); normaliseTop lists it once.
-    const entries = normaliseTop(lists.flatMap((list) => (Array.isArray(list) ? list : [])));
-    if (entries.length) top[slug] = entries;
-  }
+  /** Two sets of score tables as one. */
+  const tables = (x: unknown, y: unknown) => {
+    const out: Record<string, { score: number; at: number }[]> = {};
+    for (const slug of keysOf(x, y)) {
+      const lists = [isRecord(x) ? x[slug] : [], isRecord(y) ? y[slug] : []];
+      // The same run can be in both saves (a backup made on this device earlier); normaliseTop lists it once.
+      const entries = normaliseTop(lists.flatMap((list) => (Array.isArray(list) ? list : [])));
+      if (entries.length) out[slug] = entries;
+    }
+    return out;
+  };
 
-  return { version: Math.max(count(a.version), count(b.version)) || 1, unlocked, counters, games, top };
+  return { version: Math.max(count(a.version), count(b.version)) || 1, unlocked, counters, games, top: tables(a.top, b.top), assist: tables(a.assist, b.assist) };
 }
 
 /**

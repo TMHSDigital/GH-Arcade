@@ -61,7 +61,8 @@ export function markRunStart(): void {
 
 /**
  * True when any part of the current run was played below full speed. Such a run is shown as an
- * assisted one and must not set a best score, a daily result or a trophy: a daily challenge is
+ * assisted one, counts as a play and keeps scores of its own (recordAssistedRun in
+ * achievements.ts), but must not set a best score, a daily result or a trophy: a daily challenge is
  * meant to be the same for everyone. Turning the speed back up mid-run does not clear it.
  */
 export function runAssisted(): boolean {

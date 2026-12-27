@@ -2,7 +2,7 @@ import { GAMES } from '../../games/registry';
 import { askToConfirm } from './confirm';
 import { escapeHtml } from './html';
 import { afterJump } from './navigation';
-import { getCounter, getStats, getTopScores, isUnlocked, resetTrophies, TROPHIES, unlockedAt } from '../../shared/achievements';
+import { getAssistScores, getCounter, getStats, getTopScores, isUnlocked, resetTrophies, TROPHIES, unlockedAt } from '../../shared/achievements';
 import { canReplay, missedDays, pastDailyHref } from './past-dailies';
 import { dailiesTodayText } from './dailies-today';
 import { arcadeDailyStreak, dailiesPlayed, DAILY_TAG, dailySeed, dailyStreak, getDailyHistory } from '../../shared/rng';
@@ -114,12 +114,12 @@ export function initTrophiesPanel(): void {
         const grid = trophies.length ? `<ul class="trophy-grid">${tiles}</ul>` : '';
         // The score table only says more than "Best" once it has a second entry.
         const top = game === 'arcade' ? [] : getTopScores(game);
-        const table =
-          top.length > 1
-            ? `<ol class="top-scores" aria-label="Top scores">${top
-                .map((e) => `<li><strong>${e.score.toLocaleString()}</strong>${e.at ? ` <span>${new Date(e.at).toLocaleDateString()}</span>` : ''}</li>`)
-                .join('')}</ol>`
-            : '';
+        const scores = (name: string, entries: typeof top) =>
+          `<ol class="top-scores" aria-label="${name}">${entries
+            .map((e) => `<li><strong>${e.score.toLocaleString()}</strong>${e.at ? ` <span>${new Date(e.at).toLocaleDateString()}</span>` : ''}</li>`)
+            .join('')}</ol>`;
+        const assist = getAssistScores(game);
+        const table = `${top.length > 1 ? scores('Top scores', top) : ''}${assist.length ? `<p class="assist-scores">Assist runs, slowed in Settings:</p>${scores('Top scores of assist runs', assist)}` : ''}`;
         return `<section id="trophy-game-${escapeHtml(game)}"><h3>${escapeHtml(title(game))} <small>${statLine}</small></h3>${game === 'arcade' ? arcadeDailyLine() : dailyLine(game)}${table}${grid}</section>`;
       })
       .join('');

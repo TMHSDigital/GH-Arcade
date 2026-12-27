@@ -1,6 +1,6 @@
 import '../../shared/game-shell.css';
 import './styles.css';
-import { clearRecentUnlocks, getHighScore, trophiesFor } from '../../shared/achievements';
+import { clearRecentUnlocks, getAssistScores, getHighScore, trophiesFor } from '../../shared/achievements';
 import { nameCanvas } from '../../shared/announce';
 import { bootPage, followGameSpeed } from '../../shared/boot';
 import { hideLoader, initGameChrome } from '../../shared/chrome';
@@ -169,9 +169,9 @@ function start(): void {
   const endRun = (): void => {
     const { oreLifetime: score, elapsed } = ctx.run;
     const lines = [`${score} ore in ${clock(elapsed)}`];
-    // A run slowed by the speed assist sets no record and counts for nothing (shared/frame.ts).
+    // A run slowed by the speed assist counts as a play with scores of its own, and sets no record (shared/frame.ts).
     const { isRecord, earned } = finishRun(GAME, score);
-    if (runAssisted()) lines.push('Assist run: no records');
+    if (runAssisted()) lines.push('Assist run: no records', `Assist best ${getAssistScores(GAME)[0]?.score ?? score}`);
     else {
       lines.push(...(isRecord ? ['New best'] : bestLine()));
       if (earned.length > 0) lines.push(`Trophies: ${earned.map((trophy) => trophy.title).join(', ')}`);

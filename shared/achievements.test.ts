@@ -366,6 +366,36 @@ describe('resetTrophies', () => {
   });
 });
 
+describe('runs slowed by the speed assist', () => {
+  const real = { 'gh-arcade:trophies': JSON.stringify({ version: 1, unlocked: {}, counters: { 'arcade.plays': 4 }, games: { snake: { plays: 4, scoredPlays: 4, best: 300, totalScore: 700, lastPlayed: 5 } }, top: { snake: [{ score: 300, at: 5 }] } }) };
+
+  it('leave the records of an older save as they are, and keep their own across a reload', async () => {
+    const { a, storage } = await fresh(real);
+    for (const score of [50, 900, 10, 70, 20, 60]) a.recordAssistedRun('snake', score);
+    a.recordAssistedRun('pong');
+    const { a: again } = await fresh(Object.fromEntries(storage.data));
+    expect(again.getStats('snake')).toMatchObject({ plays: 10, assistedPlays: 6, scoredPlays: 4, best: 300, totalScore: 700 });
+    expect(again.getTopScores('snake')).toEqual([{ score: 300, at: 5 }]);
+    expect(again.getAssistScores('snake').map((e) => e.score)).toEqual([900, 70, 60, 50, 20]);
+    expect(again.getStats('pong').plays).toBe(1);
+    expect(again.getAssistScores('pong')).toEqual([]);
+    expect(again.getCounter('arcade.plays')).toBe(4);
+    again.resetBestScores();
+    expect(again.getAssistScores('snake')).toEqual([]);
+  });
+
+  it('do not count toward playing every game', async () => {
+    const { a } = await fresh();
+    const [first, second, ...others] = (registry as { slug: string }[]).map((g) => g.slug);
+    others.forEach((slug) => a.recordRun(slug, 1));
+    a.recordAssistedRun(second, 1);
+    a.recordRun(first, 1);
+    expect(a.isUnlocked('arcade.all')).toBe(false);
+    a.recordRun(second, 1);
+    expect(a.isUnlocked('arcade.all')).toBe(true);
+  });
+});
+
 describe('persistence', () => {
   it('saves under gh-arcade:trophies and reloads it', async () => {
     const { a, storage } = await fresh();
