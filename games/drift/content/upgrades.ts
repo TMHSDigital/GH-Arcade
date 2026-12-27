@@ -45,7 +45,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
   {
     id: 'counterweight',
     label: 'Counterweight',
-    description: 'Heavier hull. Ramming hits harder. You turn like a barge.',
+    description: 'Rocks shove you less. Ramming hits harder.',
     maxStacks: 3,
     weight: 2,
     apply: (mods) => {

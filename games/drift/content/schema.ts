@@ -12,8 +12,7 @@ export interface EnemyType {
   speedMul: number;
   /** Seconds into the run before this type enters the pool. */
   unlockAt: number;
-  color: number;
-  /** Instanced primitive used to draw it. No skinning: the horde is rigid. */
+  /** Instanced primitive used to draw it, which also sets its color (render/colors.ts). No skinning: the horde is rigid. */
   mesh: 'shard' | 'pod' | 'hauler';
 }
 

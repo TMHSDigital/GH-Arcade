@@ -9,6 +9,7 @@ import { beginSearch, type Hint, hintFrom, hintFromPath, type SearchRun } from '
 import type { TROPHIES } from '../trophies';
 import { trophiesFor } from '../../../shared/achievements';
 import { ArcadeControls } from '../../../shared/controls';
+import { markRunStart } from '../../../shared/frame';
 import { HoldRepeat } from '../../../shared/hold-repeat';
 import { PauseController } from '../../../shared/pause';
 import { endRun, finishRun, SCENE } from '../../../shared/scenes';
@@ -104,6 +105,8 @@ export class GameScene extends Phaser.Scene {
     fadeInScene(this);
     drawGrid(this, WIDTH, HEIGHT);
     this.makeTextures();
+    // Each level is a run of its own, so one that was slowed does not mark the levels after it.
+    markRunStart();
     this.progress = loadProgress();
     this.customBests = this.custom ? loadCustomBests() : {};
     this.level = this.custom ? this.custom.level : parseLevel(LEVELS[this.index].map);

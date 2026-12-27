@@ -1,18 +1,54 @@
 # Changelog
 
-Notable changes to GH Arcade, newest first. The site deploys from `main` on every push, so there are no version numbers; entries are grouped by date. The [roadmap](README.md#roadmap) lists what is planned.
+Notable changes to GH Arcade, newest first. The site deploys from `main` on every push, so there are no version numbers; entries are grouped by the date they reached `main`. The [roadmap](README.md#roadmap) lists what is planned.
 
-## 2026-12-24
+## 2026-12-27
 
 ### Added
 
-- Drift Rig: a mining rig with real momentum in an asteroid field. Match speed with a rock to drill it, collect the ore, fit upgrades and hold off a growing swarm. It moved here from its own repository and gained touch and gamepad controls, a pause menu, sound, best scores and four trophies. It is the first game here that runs on three.js instead of Phaser.
+- Neon Pong, Neon Snake and Star Siege: choose PHONES on the title or pause screen to add a phone for either player or both. Player 1 can also play solo, against the CPU or in a daily challenge. Off until the site names a pairing service in `shared/phone-host.ts`.
 
-## 2026-12-21
+### Fixed
+
+- Every Phaser game: Enter and Space work on the page's own buttons (Pause, Fullscreen, the rotate hint), and Enter follows the Arcade link, instead of acting in the game.
+- Drift Rig: the press that picks an upgrade, resumes or starts a run no longer fires the brake as well.
+- Drift Rig: 1, 2 and 3 pick an upgrade with the fire key held and on every keyboard layout, a held arrow key no longer spins the cards, and thrust and fire keys held through a pick keep working.
+- Drift Rig: the Sympathetic charge upgrade now hurts the enemies around a breaking rock. Before, it never damaged anything.
+- Neon Golf: pausing, losing the window's focus or losing the gamepad while charging a shot cancels it, instead of playing it on resume.
+- Drift Rig: enemies no longer appear on screen when the rig is away from the middle of the arena.
+- Hub: after Jump to in the Trophies panel, down on a gamepad or Tab goes to that game's links, and the panel's header no longer covers the focused one.
+- Star Siege and Astro Blaster: in a Daily, the mothership and the saucer now come at the same times and from the same sides for everyone, whether or not the earlier ones were shot.
+- Star Siege: the aliens march at the same speed on every screen. The last ones used to be about 20% faster on a 144 Hz screen than on a 60 Hz one.
+- Snake, Pong and Star Siege: the two-player help names the keys each seat really uses after they are changed on the hub.
+- Merging a backup keeps the Breakout level you drew on this device instead of mixing it with the one in the backup.
+- Drift Rig: the rig and the field no longer shake on screens faster than 60 Hz or with the speed assist on.
+- Drift Rig: a Fullscreen button, as in every other game, and the page's Pause button turns into Resume while the game is paused.
+- Drift Rig: its menus follow your own keys and gamepad buttons, the Brake button follows the touch button size, each finger's stick shows where it started, and the colorblind palette works. Haulers no longer have the color of ore.
+- Drift Rig: Counterweight says what it does, the hauler is drawn at the size it can be hit, and the pause menu's Sound label follows the mute key. A small mark shows when the sound is off.
+- Screen readers: every game page has a heading, a main landmark and a named canvas, and the menus, the pause menu and the results are read out.
+- Hub: the keyboard keeps its place after a key or gamepad button is changed and when the cards are redrawn.
+- Neon Crates: restoring a backup keeps the level you pasted last.
+- Two-player games: when one gamepad drops out, the other stays with its player, and a new one goes to the seat without a pad.
+- Star Siege: head-on shots always cancel, also at low frame rates, and in co-op the aliens aim at both players.
+- Neon Stack: a piece can no longer be kept off the stack forever by turning it against the floor.
+- The licenses of the libraries and fonts the site uses are published with it, linked at the bottom of the hub.
+
+## 2026-12-26
 
 ### Fixed
 
 - Hub: gamepad players can focus and open past Daily replay links in the Trophies panel.
+- Runs slowed by the speed assist no longer change the bests, best times and streaks a game keeps for itself, as the settings promise. Records you already have stay.
+- Runs slowed by the speed assist count as plays and have their own top five, shown in the Trophies panel and on the game-over screen. Best scores, daily results and trophies stay as they were.
+- Neon Mines and Neon Nonogram: a daily link opens on DAILY also when an unfinished board is saved. CONTINUE stays beside it.
+- Neon Echo no longer calls a first run a new best when the arcade best is higher, a lost Breakout custom level no longer plays the winner's jingle, Trophy Case counts only real trophies, and choosing B for a gamepad action keeps the settings open.
+- The arcade checks each file it saved for offline play against the build before using it, and loads a damaged one again. An update is only saved when every file in it is the right version.
+
+## 2026-12-25
+
+### Added
+
+- Drift Rig: a mining rig with real momentum in an asteroid field. Match speed with a rock to drill it, collect the ore, fit upgrades and hold off a growing swarm. It moved here from its own repository and gained touch and gamepad controls, a pause menu, sound, best scores and four trophies. It is the first game here that runs on three.js instead of Phaser.
 
 ## 2026-12-20
 
@@ -20,13 +56,11 @@ Notable changes to GH Arcade, newest first. The site deploys from `main` on ever
 
 - Hub: open trophies directly from a game card or jump between games in the Trophies panel.
 
-## 2026-12-11
-
 ### Fixed
 
 - Cycling the speed setting while paused no longer disqualifies a run played entirely at full speed, and a full-speed rematch is not marked assisted by the previous match.
 
-## 2026-12-06
+## 2026-12-07
 
 ### Fixed
 

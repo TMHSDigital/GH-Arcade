@@ -1,3 +1,4 @@
+import { countsAsRecord } from './frame';
 import { isRecord, loadJSON, saveJSON } from './storage';
 
 /**
@@ -45,7 +46,7 @@ export interface BestTimesStore<K extends string> {
   parse(raw: unknown): BestTimes<K>;
   /** The saved best times. */
   load(): BestTimes<K>;
-  /** Records a time and returns true if it is a new best for that difficulty. */
+  /** Records a time and returns true if it is a new best for that difficulty. A run that may set no record (countsAsRecord) changes nothing. */
   save(id: K, seconds: number): boolean;
 }
 
@@ -57,6 +58,7 @@ export function bestTimes<K extends string>(key: string, ids: readonly K[]): Bes
     parse,
     load,
     save(id, seconds) {
+      if (!countsAsRecord()) return false;
       const { times, isBest } = withTime(load(), id, seconds);
       if (isBest) saveJSON(key, times);
       return isBest;

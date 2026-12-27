@@ -1,4 +1,5 @@
 import type { HtmlTagDescriptor, Plugin } from 'vite';
+import { ANNOUNCER_ID } from '../shared/announce.ts';
 
 /**
  * Everything the game pages have in common, defined once. Each games/<slug>/index.html holds only
@@ -13,6 +14,8 @@ export interface GameInfo {
   description?: string;
   /** Path under public/, e.g. thumbs/snake.jpg. */
   thumbnail?: string;
+  /** The line about its controls on the hub's card. */
+  controls?: string;
 }
 
 // Where the arcade lives, written once. A fork, a rename or a custom domain changes these lines and
@@ -114,7 +117,21 @@ export function gamePageTags(game: GameInfo): HtmlTagDescriptor[] {
     { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }, injectTo: 'head' },
     { tag: 'a', attrs: { class: 'back-to-arcade', href: '../../' }, children: '← Arcade', injectTo: 'body-prepend' },
     { tag: 'div', attrs: { class: 'game-loading', 'aria-hidden': 'true' }, children: 'LOADING', injectTo: 'body-prepend' },
+    // Read out by screen readers whenever shared/announce.ts writes to it. It must be there from the start.
+    { tag: 'div', attrs: { id: ANNOUNCER_ID, class: 'visually-hidden', role: 'status', 'aria-live': 'polite' }, injectTo: 'body-prepend' },
   ];
+}
+
+const GAME_CONTAINER = '<div id="game">';
+
+/**
+ * Makes the game's container the page's main landmark, with a heading for screen readers and the
+ * name its canvas gets (nameCanvas in shared/announce.ts).
+ */
+export function describeGame(html: string, { title, controls }: GameInfo): string {
+  if (!html.includes(GAME_CONTAINER)) throw new Error(`The page of ${title} needs a ${GAME_CONTAINER}`);
+  const label = controls ? `${title}. Controls: ${controls}` : title;
+  return html.replace(GAME_CONTAINER, () => `<div id="game" role="main" data-label="${escapeHtml(label)}"><h1 class="visually-hidden">${escapeHtml(title)}</h1>`);
 }
 
 /** The description and link-preview tags for the hub. */
@@ -138,13 +155,14 @@ export function gamePages(games: GameInfo[]): Plugin {
     transformIndexHtml: {
       // Before Vite's own HTML handling, so the icon links get the base path like hand-written ones.
       order: 'pre',
-      handler(_html, ctx) {
+      handler(html, ctx) {
         // The dev server needs inline scripts and a websocket for hot reload, so the policy is build-only.
         const csp = ctx.server ? [] : [cspTag()];
         const slug = gameSlugOf(ctx.filename);
         if (!slug) return isHubPage(ctx.filename) ? [...csp, ...hubTags(games.length)] : csp;
         // A game that is not in the registry yet still gets a sensible title.
-        return [...csp, ...gamePageTags(bySlug.get(slug) ?? { slug, title: slug })];
+        const game = bySlug.get(slug) ?? { slug, title: slug };
+        return { html: describeGame(html, game), tags: [...csp, ...gamePageTags(game)] };
       },
     },
   };

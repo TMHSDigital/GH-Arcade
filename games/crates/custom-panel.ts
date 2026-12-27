@@ -92,6 +92,7 @@ export function openCustomPanel(opts: CustomPanelOptions): CustomPanel {
     open = false;
     cancelAnimationFrame(frame);
     window.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('keyup', onKeyUp, true);
     backdrop.remove();
     (before as HTMLElement | null)?.focus?.();
     opts.onClose();
@@ -123,6 +124,9 @@ export function openCustomPanel(opts: CustomPanelOptions): CustomPanel {
     }
   };
   window.addEventListener('keydown', onKey, true);
+  // The release too: a browser presses a button on the keyup of Space, which the game would cancel.
+  const onKeyUp = (e: KeyboardEvent) => e.stopPropagation();
+  window.addEventListener('keyup', onKeyUp, true);
 
   playButton.addEventListener('click', play);
   closeButton.addEventListener('click', close);

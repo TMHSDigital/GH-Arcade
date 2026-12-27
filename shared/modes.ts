@@ -71,13 +71,16 @@ export function withoutDay(search: string): string {
  * `location.search`) names, or 0 (the first mode) when it names none of them.
  */
 export function modeIndex(labels: readonly string[], search: string): number {
-  let wanted: string | null = null;
-  try {
-    wanted = new URLSearchParams(search).get(MODE_PARAM);
-  } catch {
-    /* an address that cannot be parsed asks for nothing */
-  }
-  if (!wanted) return 0;
-  const index = labels.findIndex((label) => modeSlug(label) === modeSlug(wanted));
+  const index = labels.findIndex((label) => modeAsked(search, label));
   return index < 0 ? 0 : index;
+}
+
+/** Whether a page address asks for the mode with this label. */
+export function modeAsked(search: string, label: string): boolean {
+  try {
+    const wanted = new URLSearchParams(search).get(MODE_PARAM);
+    return !!wanted && modeSlug(wanted) === modeSlug(label);
+  } catch {
+    return false; // An address that cannot be parsed asks for nothing.
+  }
 }

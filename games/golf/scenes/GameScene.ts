@@ -177,7 +177,15 @@ export class GameScene extends Phaser.Scene {
     this.add.text(METER.x, 46, 'POWER', HUD_LABEL_STYLE).setOrigin(0, 0.5).setDepth(10);
 
     this.controls = new ArcadeControls(this);
-    this.pause = new PauseController(this, this.controls, { canPause: () => this.state !== 'done' });
+    this.pause = new PauseController(this, this.controls, {
+      canPause: () => this.state !== 'done',
+      // The release of a charge is not seen while paused, so without this the shot would play itself on resume.
+      onChange: (paused) => {
+        if (!paused) return;
+        this.charging = false;
+        this.power = 0;
+      },
+    });
 
     this.input.on('pointerdown', this.onPointerDown, this);
     this.input.on('pointermove', this.onPointerMove, this);

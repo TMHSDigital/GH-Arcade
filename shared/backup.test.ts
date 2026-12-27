@@ -8,6 +8,7 @@ import { generatePuzzle } from '../games/nonogram/generator';
 import { gameToSaved as nonogramToSaved, loadSavedGame as loadNonogramGame } from '../games/nonogram/saved';
 import { GAMES } from '../games/registry';
 import { exportBackup, GAME_SAVE_KEYS, importBackup, mergeBackup } from './backup';
+import { TROPHIES } from './achievements';
 import { createRng } from './rng';
 import { freshModules, installMemoryStorage, installWindow } from './test-utils';
 
@@ -161,6 +162,19 @@ describe('exportBackup and stray keys', () => {
   });
 });
 
+describe('keys that backups leave out', () => {
+  it('stay on the device through a restore', () => {
+    installMemoryStorage();
+    const own = JSON.stringify({ text: '#@$.#' });
+    localStorage.setItem('gh-arcade:crates:custom', own);
+    localStorage.setItem('gh-arcade:crates:best', JSON.stringify({ First: 9 }));
+    const backup = exportBackup();
+    expect(backup.data).toEqual({ 'crates:best': { First: 9 } });
+    expect(importBackup(backup)).toEqual({ ok: true, keys: 1 });
+    expect(localStorage.getItem('gh-arcade:crates:custom')).toBe(own);
+  });
+});
+
 describe('mergeBackup', () => {
   const trophies = (storage: { data: Map<string, string> }) => JSON.parse(storage.data.get('gh-arcade:trophies')!);
 
@@ -186,7 +200,8 @@ describe('mergeBackup', () => {
   });
 
   it('unlocks Trophy Case when the two saves hold ten trophies between them', () => {
-    const ids = (from: number, to: number) => Object.fromEntries(Array.from({ length: to - from }, (_, i) => [`game${from + i}.trophy`, 100 + from + i]));
+    const own = TROPHIES.filter((t) => t.game !== 'arcade');
+    const ids = (from: number, to: number) => Object.fromEntries(own.slice(from, to).map((t, i) => [t.id, 100 + from + i]));
     const storage = installMemoryStorage({ 'gh-arcade:trophies': JSON.stringify({ version: 1, unlocked: ids(0, 6), counters: {}, games: {} }) });
     expect(mergeBackup(file({ trophies: { version: 1, unlocked: ids(6, 10), counters: {}, games: {} } })).ok).toBe(true);
     expect(Object.keys(trophies(storage).unlocked)).toHaveLength(11);
@@ -216,6 +231,18 @@ describe('mergeBackup', () => {
       snake: [{ score: 450, at: 1000 }, { score: 300, at: 2000 }, { score: 100, at: 1500 }],
       runner: [{ score: 80, at: 3000 }],
     });
+  });
+
+  it('combines the scores of assist runs apart from the others, and keeps the plays at full speed', () => {
+    const storage = installMemoryStorage({
+      'gh-arcade:trophies': JSON.stringify({ version: 1, games: { snake: { plays: 5, assistedPlays: 5 }, hop: { plays: 2 } }, assist: { snake: [{ score: 40, at: 1 }] } }),
+    });
+    expect(mergeBackup(file({ trophies: { version: 1, games: { snake: { plays: 3, assistedPlays: 1 } }, assist: { snake: [{ score: 90, at: 2 }, { score: 40, at: 1 }] } } })).ok).toBe(true);
+    const merged = trophies(storage);
+    expect(merged.games.snake).toMatchObject({ plays: 5, assistedPlays: 3 });
+    expect(merged.games.hop.assistedPlays).toBeUndefined();
+    expect(merged.assist).toEqual({ snake: [{ score: 90, at: 2 }, { score: 40, at: 1 }] });
+    expect(merged.top).toEqual({});
   });
 
   it('keeps a score table to five entries', () => {

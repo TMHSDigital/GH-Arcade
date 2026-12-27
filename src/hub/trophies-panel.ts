@@ -1,7 +1,8 @@
 import { GAMES } from '../../games/registry';
 import { askToConfirm } from './confirm';
 import { escapeHtml } from './html';
-import { getCounter, getStats, getTopScores, isUnlocked, resetTrophies, TROPHIES, unlockedAt } from '../../shared/achievements';
+import { afterJump } from './navigation';
+import { getAssistScores, getCounter, getStats, getTopScores, isUnlocked, resetTrophies, TROPHIES, unlockedAt } from '../../shared/achievements';
 import { canReplay, missedDays, pastDailyHref } from './past-dailies';
 import { dailiesTodayText } from './dailies-today';
 import { arcadeDailyStreak, dailiesPlayed, DAILY_TAG, dailySeed, dailyStreak, getDailyHistory } from '../../shared/rng';
@@ -67,6 +68,12 @@ export function initTrophiesPanel(): void {
   const title = (game: string) => game === 'arcade' ? 'Arcade' : gameTitles[game];
   jump.replaceChildren(...groups.map((game) => new Option(title(game), game)));
 
+  /** The game that Jump to last went to: its section is where the focus goes on from (src/hub/navigation.ts). */
+  let jumped = '';
+  const markJump = () => {
+    for (const section of list.querySelectorAll('section')) section.toggleAttribute('data-jumped', section.id === `trophy-game-${jumped}`);
+  };
+
   const render = () => {
     const unlocked = TROPHIES.filter((t) => isUnlocked(t.id)).length;
     open.textContent = `Trophies ${unlocked}/${TROPHIES.length}`;
@@ -107,20 +114,23 @@ export function initTrophiesPanel(): void {
         const grid = trophies.length ? `<ul class="trophy-grid">${tiles}</ul>` : '';
         // The score table only says more than "Best" once it has a second entry.
         const top = game === 'arcade' ? [] : getTopScores(game);
-        const table =
-          top.length > 1
-            ? `<ol class="top-scores" aria-label="Top scores">${top
-                .map((e) => `<li><strong>${e.score.toLocaleString()}</strong>${e.at ? ` <span>${new Date(e.at).toLocaleDateString()}</span>` : ''}</li>`)
-                .join('')}</ol>`
-            : '';
+        const scores = (name: string, entries: typeof top) =>
+          `<ol class="top-scores" aria-label="${name}">${entries
+            .map((e) => `<li><strong>${e.score.toLocaleString()}</strong>${e.at ? ` <span>${new Date(e.at).toLocaleDateString()}</span>` : ''}</li>`)
+            .join('')}</ol>`;
+        const assist = getAssistScores(game);
+        const table = `${top.length > 1 ? scores('Top scores', top) : ''}${assist.length ? `<p class="assist-scores">Assist runs, slowed in Settings:</p>${scores('Top scores of assist runs', assist)}` : ''}`;
         return `<section id="trophy-game-${escapeHtml(game)}"><h3>${escapeHtml(title(game))} <small>${statLine}</small></h3>${game === 'arcade' ? arcadeDailyLine() : dailyLine(game)}${table}${grid}</section>`;
       })
       .join('');
+    markJump();
   };
 
   const scrollToGame = (game: string) => {
     const section = document.getElementById(`trophy-game-${game}`);
     if (!section) return;
+    jumped = game;
+    markJump();
     dialog.scrollTop += section.getBoundingClientRect().top - nav.getBoundingClientRect().bottom;
   };
 
@@ -137,9 +147,12 @@ export function initTrophiesPanel(): void {
       const target = fromCardLink ? cardButton?.parentElement?.querySelector<HTMLElement>('.card-link') : cardButton;
       (target ?? open).focus({ preventScroll: true });
     };
+    jumped = '';
     render();
     jump.value = game ?? 'arcade';
     dialog.showModal();
+    // Whatever the browser scrolls into view stops short of the sticky header.
+    dialog.style.scrollPaddingTop = `${nav.offsetHeight}px`;
     dialog.scrollTop = 0;
     if (game) {
       scrollToGame(game);
@@ -153,6 +166,14 @@ export function initTrophiesPanel(): void {
     if (button) openPanel(button);
   });
   jump.addEventListener('change', () => scrollToGame(jump.value));
+  // Tab from the list of games goes on from the game it jumped to, like down on a gamepad.
+  jump.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || e.shiftKey) return;
+    const next = afterJump(dialog);
+    if (!next) return;
+    e.preventDefault();
+    next.focus();
+  });
   dialog.addEventListener('close', () => restoreFocus());
   dialog.querySelector('#close-trophies')!.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (e) => {

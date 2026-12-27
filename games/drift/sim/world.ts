@@ -1,6 +1,6 @@
 import { createWorld, addEntity, addComponent, removeEntity } from 'bitecs';
 import { MAX_ENTITIES } from '../tuning';
-import { createRng } from './rng';
+import { createRng } from '../../../shared/rng';
 import { createMods, FIRST_THRESHOLD, HULL_BASE, type DraftState, type RunMods } from './mods';
 
 const f32 = () => new Float32Array(MAX_ENTITIES);
@@ -44,7 +44,7 @@ export interface RunState {
   spawnTimer: number;
   enemyCount: number;
   over: boolean;
-  seed: number;
+  seed: number | string;
   drillTarget: number;
   drillEfficiency: number;
   mods: RunMods;
@@ -55,7 +55,7 @@ export interface RunState {
   rocksBroken: number;
 }
 
-export function createGameWorld(seed: number) {
+export function createGameWorld(seed: number | string) {
   const world = createWorld();
   const run: RunState = {
     elapsed: 0,
@@ -79,11 +79,11 @@ export function createGameWorld(seed: number) {
     ramContact: new Set<number>(),
     rocksBroken: 0,
   };
-  return { world, run, rng: createRng(seed), player: 0 };
+  return { world, run, rng: createRng(seed).next, player: 0 };
 }
 
 /** A new run: the rig at rest in the middle of a fresh asteroid field. The same seed gives the same field. */
-export function createRun(seed: number): GameWorld {
+export function createRun(seed: number | string): GameWorld {
   const ctx = createGameWorld(seed);
   const rig = spawn(ctx, [Position, Velocity, Facing, Radius, PlayerTag]);
   // The component arrays outlive a run, so the rig's slot still holds what the last run left in it.

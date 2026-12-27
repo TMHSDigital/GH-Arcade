@@ -1,10 +1,39 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Settings } from './settings';
 import { freshModules, installMemoryStorage, installWindow } from './test-utils';
 
 afterEach(() => vi.unstubAllGlobals());
 
 const KEY = 'gh-arcade:settings';
 const TOUCH = { haptics: true, scale: 1, mirrored: false };
+
+it('keeps every setting across a reload', async () => {
+  installMemoryStorage();
+  installWindow(false);
+  let { settings } = await freshModules();
+  const key = (label: string) => ({ code: label.charCodeAt(0), label });
+  // No field at its default, so a setting that is dropped on load shows.
+  const changed: Settings = {
+    volume: 0.35,
+    muted: true,
+    reducedMotion: true,
+    palette: 'colorblind',
+    bindings: { left: key('J') },
+    seatBindings: { 1: { up: key('T') }, 2: { alt: key('K') } },
+    padBindings: { action: { button: 5 } },
+    rumble: false,
+    touch: { haptics: false, scale: 1.3, mirrored: true },
+    gameSpeed: 0.7,
+  };
+  const before = settings.getSettings();
+  for (const field of Object.keys(before) as (keyof Settings)[]) expect(changed[field], field).not.toEqual(before[field]);
+  settings.updateSettings(changed);
+  ({ settings } = await freshModules());
+  expect(settings.getSettings()).toEqual(changed);
+});
 
 describe('defaults', () => {
   it('uses the defaults when nothing is stored', async () => {
@@ -463,5 +492,14 @@ describe('seat keys for two-player modes', () => {
     settings.updateSettings({ seatBindings: { 1: { left: { code: 74, label: 'J' } } } });
     expect(settings.seatHelpKeys(1, ['up', 'left', 'down', 'right'], 'WASD')).toBe('W, J, S, D');
     expect(settings.seatHelpKeys(2, 'left', 'arrows')).toBe('arrows');
+  });
+
+  it('no game writes the keys of a seat as fixed text', () => {
+    const games = fileURLToPath(new URL('../games', import.meta.url));
+    const sources = readdirSync(games, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'));
+    const fixed = /\bP[12]:? (WASD|[A-Z] [A-Z]\b|arrows|[←→↑↓])/i;
+    expect(fixed.test('P1: WASD / PAD 1')).toBe(true);
+    expect(sources.length).toBeGreaterThan(100);
+    expect(sources.filter((file) => fixed.test(readFileSync(join(games, file), 'utf8')))).toEqual([]);
   });
 });

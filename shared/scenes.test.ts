@@ -19,7 +19,8 @@ vi.mock('./menu', () => ({
     }
   },
 }));
-vi.mock('./sfx', () => ({ tone: () => undefined, playNotes: () => undefined, SUCCESS_NOTES: [] }));
+const jingles = vi.hoisted(() => ({ played: 0 }));
+vi.mock('./sfx', () => ({ tone: () => undefined, playNotes: () => void jingles.played++, SUCCESS_NOTES: [] }));
 vi.mock('./toast', () => ({ showToast: () => undefined }));
 vi.mock('./touch', () => ({ isTouchDevice: () => false }));
 // What the turn screens draw and where they go next, for the TURNS tests.
@@ -248,7 +249,7 @@ describe('endRun in the TURNS mode', () => {
     ui.onStart.forEach((start) => start());
     expect(frame.runAssisted()).toBe(true);
     endRun(fakeScene(secondTurnData(TURNS_START, 1200)).scene, { gameId: 'stack', score: 900 });
-    expect(getStats('stack').plays).toBe(0);
+    expect(getStats('stack')).toMatchObject({ plays: 1, assistedPlays: 1 });
   });
 
   it('leaves a normal run to the game-over screen', async () => {
@@ -272,6 +273,18 @@ describe('trophyLine', () => {
   });
 });
 
+describe('showMatchResult', () => {
+  it('plays the jingle for a winner, and not for a run that ended in a loss', async () => {
+    const { showMatchResult } = await fresh();
+    const result = { gameId: 'breakout', title: 'GAME OVER', color: 0, tally: '120', rematchData: {} };
+    jingles.played = 0;
+    showMatchResult(fakeScene().scene, [], { ...result, jingle: false });
+    expect(jingles.played).toBe(0);
+    showMatchResult(fakeScene().scene, [], result);
+    expect(jingles.played).toBe(1);
+  });
+});
+
 describe('speed assist', () => {
   it('records a full-speed REMATCH after a slowed match', async () => {
     const { showMatchResult } = await fresh();
@@ -287,16 +300,16 @@ describe('speed assist', () => {
     frame.notePlayedFrame(16);
     frame.setGameSpeed(1);
     finish();
-    expect(getStats('pong').plays).toBe(0);
+    expect(getStats('pong')).toMatchObject({ plays: 1, assistedPlays: 1, scoredPlays: 0 });
 
     const rematch = matchMenu.items.find((item) => item.label === 'REMATCH');
     expect(rematch).toBeDefined();
     rematch!.onSelect();
     finish();
-    expect(getStats('pong').plays).toBe(1);
+    expect(getStats('pong')).toMatchObject({ plays: 2, assistedPlays: 1 });
   });
 
-  it('records nothing for a slowed run', async () => {
+  it('counts a slowed run as a play with its own scores, and leaves every record alone', async () => {
     const scenes = await fresh();
     const frame = await import('./frame');
     frame.setGameSpeed(0.7);
@@ -306,7 +319,12 @@ describe('speed assist', () => {
     // The game-over screen gets the mark from endRun, and keeps the run off the day's result too.
     expect(scenes.recordGameOver({ gameId: 'snake', score: 100, daily: '2026-12-04', assisted: true })).toEqual({ isRecord: false, rank: 0, earned: [], detail: scenes.ASSIST_LINE });
     const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i) ?? '');
-    expect(keys.filter((key) => key.includes('daily') || key.includes('trophies'))).toEqual([]);
+    expect(keys.filter((key) => key.includes('daily'))).toEqual([]);
+    const { getAssistScores, getCounter, getHighScore, getStats, getTopScores } = await import('./achievements');
+    expect(getStats('snake')).toMatchObject({ plays: 2, scoredPlays: 0, best: 0, totalScore: 0 });
+    expect(getStats('snake').lastPlayed).toBeGreaterThan(0);
+    expect([getHighScore('snake'), getTopScores('snake'), getCounter('arcade.plays')]).toEqual([0, [], 0]);
+    expect(getAssistScores('snake').map((e) => e.score)).toEqual([100, 100]);
     frame.setGameSpeed(1);
     frame.markRunStart();
     expect(scenes.finishRun('snake', 100)).toMatchObject({ isRecord: true, rank: 1 });

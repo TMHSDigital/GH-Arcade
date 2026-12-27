@@ -1,3 +1,5 @@
+import { isTurnRun } from './turns';
+
 /**
  * The longest frame a game simulates, in milliseconds. A frame that took longer (a stalled tab, a
  * slow phone, a debugger pause) is played as if it took this long, so nothing jumps through a wall
@@ -59,11 +61,21 @@ export function markRunStart(): void {
 
 /**
  * True when any part of the current run was played below full speed. Such a run is shown as an
- * assisted one and must not set a best score, a daily result or a trophy: a daily challenge is
+ * assisted one, counts as a play and keeps scores of its own (recordAssistedRun in
+ * achievements.ts), but must not set a best score, a daily result or a trophy: a daily challenge is
  * meant to be the same for everyone. Turning the speed back up mid-run does not clear it.
  */
 export function runAssisted(): boolean {
   return assisted;
+}
+
+/**
+ * Whether the current run may change a record the game keeps for itself (a best per mode, a best
+ * time, a streak): not when it was slowed by the speed assist, nor in a two-player TURNS run. The
+ * shared records check this on their own; a game that saves its own bests asks here first.
+ */
+export function countsAsRecord(): boolean {
+  return !assisted && !isTurnRun();
 }
 
 /** The longest frame a scored clock counts, in milliseconds: enough to absorb a wake from sleep, no more. */
