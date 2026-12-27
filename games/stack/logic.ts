@@ -199,6 +199,25 @@ export class Bag {
   }
 }
 
+/**
+ * One frame of the lock delay. A grounded piece accumulates time and locks once it reaches lockDelayMs.
+ * In the air the timer restarts, unless the reset budget is spent: then it keeps its time, so kicking the
+ * piece off the floor cannot buy more time than maxResets allows, and the piece locks on its next contact
+ * with the ground. A piece in the air never locks.
+ */
+export function lockStep(
+  timer: number,
+  grounded: boolean,
+  deltaMs: number,
+  resets: number,
+  maxResets: number,
+  lockDelayMs: number,
+): { timer: number; lock: boolean } {
+  const resetsSpent = resets >= maxResets;
+  const next = grounded ? timer + deltaMs : resetsSpent ? timer : 0;
+  return { timer: next, lock: grounded && next >= lockDelayMs };
+}
+
 /** Guideline line-clear points (before the level multiplier). */
 export const LINE_POINTS = [0, 100, 300, 500, 800];
 

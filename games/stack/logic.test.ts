@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { LOCK_DELAY_MS, MAX_LOCK_RESETS } from './config';
 import {
   Bag,
   type Board,
@@ -12,6 +13,7 @@ import {
   gravitySeconds,
   gravitySteps,
   lock,
+  lockStep,
   type Piece,
   PIECE_TYPES,
   type PieceType,
@@ -21,6 +23,54 @@ import {
   tryMove,
   tryRotate,
 } from './logic';
+
+// config.ts reads colours from shared/ui, which loads Phaser. The constants tested here do not need it.
+vi.mock('../../shared/ui', () => ({ NEON: {} }));
+
+describe('lock delay reset cap', () => {
+  const GROUNDED_MS = 100;
+  const AIRBORNE_MS = 16;
+
+  it('locks a piece that is kicked off the floor on every turn once the resets are spent', () => {
+    let timer = 0;
+    let resets = 0;
+    let locked = -1;
+    for (let turn = 0; turn < 200 && locked < 0; turn++) {
+      // The piece sits on the floor for 100 ms, then a wall kick lifts it for one frame.
+      const floor = lockStep(timer, true, GROUNDED_MS, resets, MAX_LOCK_RESETS, LOCK_DELAY_MS);
+      timer = floor.timer;
+      if (floor.lock) locked = turn;
+      if (resets < MAX_LOCK_RESETS) {
+        // Rotation while grounded restarts the timer and uses up one reset.
+        timer = 0;
+        resets++;
+      }
+      timer = lockStep(timer, false, AIRBORNE_MS, resets, MAX_LOCK_RESETS, LOCK_DELAY_MS).timer;
+    }
+    // Resets are spent on turns 0-14. After that the airborne time is kept, so the piece locks on the
+    // turn its grounded time reaches 500 ms: turns 15-19 add 100 ms each.
+    expect(locked).toBe(MAX_LOCK_RESETS + LOCK_DELAY_MS / GROUNDED_MS - 1);
+  });
+
+  it('restarts the timer when airborne while resets remain', () => {
+    expect(lockStep(300, false, AIRBORNE_MS, 0, MAX_LOCK_RESETS, LOCK_DELAY_MS)).toEqual({ timer: 0, lock: false });
+  });
+
+  it('keeps the timer when airborne after the resets are spent', () => {
+    expect(lockStep(300, false, AIRBORNE_MS, MAX_LOCK_RESETS, MAX_LOCK_RESETS, LOCK_DELAY_MS)).toEqual({
+      timer: 300,
+      lock: false,
+    });
+  });
+
+  it('does not lock in the air, even with a full timer', () => {
+    expect(lockStep(600, false, AIRBORNE_MS, MAX_LOCK_RESETS, MAX_LOCK_RESETS, LOCK_DELAY_MS).lock).toBe(false);
+  });
+
+  it('locks on contact with the ground once the resets are spent and the kept time is up', () => {
+    expect(lockStep(490, true, GROUNDED_MS, MAX_LOCK_RESETS, MAX_LOCK_RESETS, LOCK_DELAY_MS).lock).toBe(true);
+  });
+});
 
 /** Small deterministic generator so bag tests do not depend on Math.random. */
 function seeded(seed: number): () => number {

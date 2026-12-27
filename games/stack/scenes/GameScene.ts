@@ -31,6 +31,7 @@ import {
   HIDDEN_ROWS,
   LINE_POINTS,
   lock,
+  lockStep,
   type Piece,
   type PieceType,
   ROTATIONS,
@@ -333,12 +334,9 @@ export class GameScene extends Phaser.Scene {
     }
 
     const grounded = collides(this.board, { ...this.piece, y: this.piece.y + 1 });
-    if (grounded) {
-      this.lockTimer += delta;
-      if (this.lockTimer >= LOCK_DELAY_MS) this.lockPiece();
-    } else {
-      this.lockTimer = 0;
-    }
+    const lockState = lockStep(this.lockTimer, grounded, delta, this.lockResets, MAX_LOCK_RESETS, LOCK_DELAY_MS);
+    this.lockTimer = lockState.timer;
+    if (lockState.lock) this.lockPiece();
     this.updateHud();
   }
 
