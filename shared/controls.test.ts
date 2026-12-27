@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import type { Binding } from './controls';
+import { STICK_PRESS } from './gamepad';
 import type { Settings } from './settings';
 import { fakeInputScene, fakePad, installMemoryStorage, installWindow } from './test-utils';
 
@@ -283,6 +284,32 @@ describe('axes', () => {
     expect(controls.axisX).toBe(-0.9);
     controls.setStick(() => ({ x: 0.3, y: 0 }));
     expect(controls.axisX).toBe(0.4);
+  });
+
+  it.each([
+    ['left', 'x', -1],
+    ['right', 'x', 1],
+    ['up', 'y', -1],
+    ['down', 'y', 1],
+  ] as const)('presses %s when a gamepad or an on-screen stick is pushed past STICK_PRESS that way', async (name, axis, sign) => {
+    for (const source of ['gamepad', 'screen'] as const) {
+      const { controls, pads, frame } = await setup();
+      const stick = { x: 0, y: 0 };
+      if (source === 'screen') controls.setStick(() => stick);
+      else pads.push({ ...fakePad(0), leftStick: stick });
+      const pressedNow = () => ['left', 'right', 'up', 'down'].filter((dir) => controls.justPressed(dir));
+      const downNow = () => ['left', 'right', 'up', 'down'].filter((dir) => controls.isDown(dir));
+      frame();
+      stick[axis] = sign * (STICK_PRESS - 0.05);
+      frame();
+      expect([pressedNow(), downNow()], source).toEqual([[], []]);
+      stick[axis] = sign * (STICK_PRESS + 0.05);
+      frame();
+      expect([pressedNow(), downNow()], source).toEqual([[name], [name]]);
+      frame();
+      expect([pressedNow(), downNow()], source).toEqual([[], [name]]);
+      expect(axis === 'x' ? controls.axisX : controls.axisY, source).toBeCloseTo(sign * (STICK_PRESS + 0.05));
+    }
   });
 
   it('treats a stick pushed far enough as a direction press, and virtual buttons as held', async () => {

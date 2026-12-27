@@ -379,6 +379,23 @@ describe('persistence', () => {
     expect(again.a.getStats('snake').best).toBe(12);
   });
 
+  it('saves a reset: trophies or best scores do not come back on the next load', async () => {
+    for (const reset of ['resetTrophies', 'resetBestScores'] as const) {
+      const { a, storage } = await fresh();
+      a.unlock('snake.bonus');
+      a.addCounter('stack.lines', 5);
+      a.recordRun('snake', 12);
+      a[reset]();
+      const { a: again } = await fresh(Object.fromEntries(storage.data));
+      const kept = reset === 'resetBestScores';
+      expect(again.isUnlocked('snake.bonus'), reset).toBe(kept);
+      expect(again.getCounter('stack.lines'), reset).toBe(kept ? 5 : 0);
+      expect(again.getStats('snake').plays, reset).toBe(kept ? 1 : 0);
+      expect(again.getHighScore('snake'), reset).toBe(kept ? 0 : 12);
+      expect(again.getTopScores('snake'), reset).toHaveLength(kept ? 0 : 1);
+    }
+  });
+
   it('survives malformed saved data', async () => {
     const bad = JSON.stringify({ unlocked: 'nope', counters: null, games: { snake: 7, pong: { plays: 'a', best: 3 } } });
     const { a } = await fresh({ 'gh-arcade:trophies': bad });

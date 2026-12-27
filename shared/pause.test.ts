@@ -8,7 +8,8 @@ import { FakeEmitter, FakeGameObject, installMemoryStorage } from './test-utils'
 
 vi.mock('phaser', async () => (await import('./test-utils')).phaserMock());
 vi.mock('./achievements', () => ({ clearRecentUnlocks: vi.fn() }));
-vi.mock('./device', () => ({ isTouchDevice: () => false }));
+const touch = { value: false };
+vi.mock('./device', () => ({ isTouchDevice: () => touch.value }));
 // The scene counts as ended while this is set, as after endRun().
 const ended = { value: false };
 vi.mock('./scenes', () => ({
@@ -59,6 +60,7 @@ vi.mock('./menu', () => {
 afterEach(() => {
   vi.unstubAllGlobals();
   ended.value = false;
+  touch.value = false;
 });
 
 interface StubMenu {
@@ -111,7 +113,7 @@ async function setup(opts: PauseOptions = {}, settings: Partial<Settings> = {}, 
   const pressed = new Set<string>();
   const controls = { seated: false, justPressed: (name: string) => pressed.has(name) } as unknown as ArcadeControls<string>;
   const pause = new PauseController(scene, controls, opts);
-  const [main, settingsMenu] = menus;
+  const [main, settingsMenu, touchMenu] = menus;
 
   return {
     pause,
@@ -122,6 +124,7 @@ async function setup(opts: PauseOptions = {}, settings: Partial<Settings> = {}, 
     sceneCalls,
     main,
     settingsMenu,
+    touchMenu,
     /** Model Phaser's order: preupdate, physics/clock listeners, update and custom game logic. */
     frame(...names: string[]) {
       names.forEach((n) => pressed.add(n));
@@ -317,6 +320,50 @@ describe('the pause menu', () => {
     choose(settingsMenu, 'BACK');
     expect(main).toMatchObject({ enabled: true, visible: true });
     expect(settingsMenu).toMatchObject({ enabled: false, visible: false });
+  });
+
+  it('changes sound, motion, colors and rumble both ways', async () => {
+    const { settingsMenu, choose } = await setup();
+    const { getSettings } = await import('./settings');
+    const before = { ...getSettings() };
+    for (const [option, index, label] of [
+      ['SOUND', 1, 'SOUND  OFF'],
+      ['MOTION', 2, 'MOTION  REDUCED'],
+      ['COLORS', 3, 'COLORS  COLORBLIND'],
+      ['RUMBLE', 4, 'RUMBLE  OFF'],
+    ] as const) {
+      choose(settingsMenu, option);
+      expect(settingsMenu.labels[index]).toBe(label);
+      expect(getSettings()).not.toEqual(before);
+      choose(settingsMenu, option);
+      expect(getSettings()).toEqual(before);
+    }
+  });
+
+  it('offers the touch controls page only on a touch screen', async () => {
+    const { settingsMenu, touchMenu } = await setup();
+    expect(settingsMenu.labels).not.toContain('TOUCH CONTROLS');
+    expect(touchMenu).toBeUndefined();
+  });
+
+  it('changes the size, layout and vibration of the touch controls, and goes back to the settings', async () => {
+    touch.value = true;
+    const { pause, main, settingsMenu, touchMenu, choose } = await setup();
+    const { getSettings } = await import('./settings');
+    pause.toggle();
+    choose(main, 'SETTINGS');
+    choose(settingsMenu, 'TOUCH CONTROLS');
+    expect(touchMenu).toMatchObject({ enabled: true, visible: true });
+    expect(settingsMenu).toMatchObject({ enabled: false, visible: false });
+    expect(touchMenu.labels).toEqual(['BUTTONS  100%', 'LAYOUT  RIGHT-HANDED', 'VIBRATION  ON', 'BACK']);
+    choose(touchMenu, 'BUTTONS');
+    choose(touchMenu, 'LAYOUT');
+    choose(touchMenu, 'VIBRATION');
+    expect(touchMenu.labels).toEqual(['BUTTONS  110%', 'LAYOUT  LEFT-HANDED', 'VIBRATION  OFF', 'BACK']);
+    expect(getSettings().touch).toEqual({ scale: 1.1, mirrored: true, haptics: false });
+    choose(touchMenu, 'BACK');
+    expect(settingsMenu).toMatchObject({ enabled: true, visible: true });
+    expect(touchMenu).toMatchObject({ enabled: false, visible: false });
   });
 
   it('steps the volume up by a fifth, wrapping to 0 after 100%', async () => {
