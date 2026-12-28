@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ACCELERATION, MAX_SPEED, START_SPEED } from './config';
 import { MAX_PATTERN_LEVEL, nextPlacement, PATTERNS, type Piece, speedAtDistance } from './patterns';
-import { dailyRng } from '../../shared/rng';
+import { dailyRng } from '../../shared/daily';
 
 type Solid = Exclude<Piece, { kind: 'coins' }>;
 const isSolid = (p: Piece): p is Solid => p.kind !== 'coins';

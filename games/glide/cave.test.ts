@@ -41,7 +41,8 @@ import {
   START_SPEED,
 } from './config';
 import { hitsAnyObstacle, hitsObstacle, hitsTunnel, orbOutcome, stepGlider } from './rules';
-import { createRng, dailyRng } from '../../shared/rng';
+import { dailyRng } from '../../shared/daily';
+import { createRng } from '../../shared/rng';
 
 const SEEDS = ['a', 'b', 'c', 'neon', 'glide', 1, 2, 3, 99, 2026, '2026-12-03', 'deep'] as const;
 /** 120 chunks is 96,000 pixels: well past the point where the tunnel is at its narrowest and fastest. */

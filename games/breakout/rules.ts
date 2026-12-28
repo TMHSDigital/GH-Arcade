@@ -1,6 +1,6 @@
 import type { PowerUpKind } from './drops';
 import { LEVELS } from './levels';
-import type { Dice } from '../../shared/rng';
+import type { Dice } from '../../shared/daily';
 
 /**
  * Neon Breakout's rules, free of Phaser so they can be unit tested: how fast the ball goes, the

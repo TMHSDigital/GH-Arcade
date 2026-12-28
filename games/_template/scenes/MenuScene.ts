@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_ID, HEIGHT, WIDTH } from '../config';
-// +daily import { DAILY_MODES } from '../../../shared/rng';
+// +daily import { DAILY_MODES } from '../../../shared/daily';
 import { buildMenu, SCENE } from '../../../shared/scenes';
 import { helpKeys } from '../../../shared/settings';
 import { drawGrid } from '../../../shared/ui';

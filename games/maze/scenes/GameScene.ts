@@ -41,7 +41,7 @@ import { trophiesFor } from '../../../shared/achievements';
 import { ArcadeControls } from '../../../shared/controls';
 import { frameSeconds } from '../../../shared/frame';
 import { PauseController } from '../../../shared/pause';
-import { dailyOutcome, type DailyRun, dailyRunFrom, diceFor } from '../../../shared/rng';
+import { dailyOutcome, type DailyRun, dailyRunFrom, diceFor } from '../../../shared/daily';
 import { endRun, SCENE } from '../../../shared/scenes';
 import { noise, playNotes, SUCCESS_NOTES, tone } from '../../../shared/sfx';
 import { onSwipe } from '../../../shared/touch';

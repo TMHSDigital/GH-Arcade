@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { type AccentName, cssColor, PALETTES } from './palette';
-import { type DailyRun, getDailyBest } from './rng';
+import { type DailyRun, getDailyBest } from './daily';
 import { getSettings, keyCodesFor } from './settings';
 
 export const PIXEL_FONT = '"Press Start 2P", monospace';

@@ -46,7 +46,7 @@ import { getHighScore, trophiesFor } from '../../../shared/achievements';
 import { ArcadeControls } from '../../../shared/controls';
 import { frameSeconds } from '../../../shared/frame';
 import { PauseController } from '../../../shared/pause';
-import { dailyOutcome, type DailyRun, dailyRunFrom, type Rng } from '../../../shared/rng';
+import { dailyOutcome, type DailyRun, dailyRunFrom, diceFor } from '../../../shared/daily';
 import { endRun, SCENE } from '../../../shared/scenes';
 import { helpKeys } from '../../../shared/settings';
 import { noise, tone } from '../../../shared/sfx';
@@ -83,8 +83,8 @@ export class GameScene extends Phaser.Scene {
   private nextPatternAt = 0;
   /** The daily challenge being played, or null in a normal game. */
   private daily: DailyRun | null = null;
-  /** Daily challenge only: the seeded generator the course is laid out from. */
-  private courseRng: Rng | null = null;
+  /** Random choices: seeded in a daily challenge, Math.random otherwise. */
+  private dice = diceFor(null);
   private blocks: Block[] = [];
   private drones: Drone[] = [];
   private gaps: Gap[] = [];
@@ -134,7 +134,7 @@ export class GameScene extends Phaser.Scene {
   init(data: { daily?: boolean } = {}): void {
     // Daily challenge: the course is seeded from the date, so everyone runs the same one today.
     this.daily = dailyRunFrom(data, GAME_ID);
-    this.courseRng = this.daily?.rng() ?? null;
+    this.dice = diceFor(this.daily);
     this.distance = 0;
     this.speed = START_SPEED;
     this.nextPatternAt = WIDTH;
@@ -350,9 +350,8 @@ export class GameScene extends Phaser.Scene {
       // A daily course is the same for everyone: it uses the seeded generator, and the speed the
       // runner has when a pattern comes up is worked out from where the pattern starts instead of
       // read from this run (which varies a little with the frame rate).
-      const { pattern, stretch, gap } = this.courseRng
-        ? nextPlacement(speedAtDistance(start - ahead), this.courseRng.next)
-        : nextPlacement(this.speed);
+      const speed = this.daily ? speedAtDistance(start - ahead) : this.speed;
+      const { pattern, stretch, gap } = nextPlacement(speed, this.dice().next);
       for (const piece of pattern.pieces) this.place(piece, start + piece.x * stretch);
       this.nextPatternAt = start + pattern.length * stretch + gap;
     }

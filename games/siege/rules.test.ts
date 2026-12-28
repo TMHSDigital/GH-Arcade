@@ -69,7 +69,8 @@ import {
   waveClearBonus,
   waveStartDrop,
 } from './rules';
-import { createRng, type Dice, diceFor } from '../../shared/rng';
+import { type Dice, diceFor } from '../../shared/daily';
+import { createRng, rngFrom } from '../../shared/rng';
 
 /** Seeded dice, as a Daily run has: the same `seed` gives the same rolls. */
 const seeded = (seed: string): Dice => diceFor({ day: seed, past: false, rng: (part) => createRng(`${seed}:${part}`) })('test');
@@ -82,11 +83,9 @@ function scripted(values: number[]): Dice & { rolls: () => number } {
     return values[i++];
   };
   return {
-    next,
-    between: (min, max) => min + Math.floor(next() * (max - min + 1)),
+    ...rngFrom(next),
     float: (min, max) => min + next() * (max - min),
     chance: (p) => next() < p,
-    pick: (list) => list[Math.floor(next() * list.length)],
     rolls: () => i,
   };
 }

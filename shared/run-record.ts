@@ -1,6 +1,6 @@
 import { clearRecentUnlocks, drainRecentUnlocks, recordAssistedRun, recordDailyPlay, recordRun, type Trophy } from './achievements';
 import { runAssisted } from './frame';
-import { dailyResult, pastDailyLine, playedDaily } from './rng';
+import { dailyResult, pastDailyLine, playedDaily } from './daily';
 import { requestPersistence } from './storage';
 
 /**

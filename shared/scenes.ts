@@ -5,7 +5,7 @@ import { ArcadeControls } from './controls';
 import { markRunStart, runAssisted } from './frame';
 import { OptionMenu } from './menu';
 import { modeIndex, scoreToBeat, takeBeatResult } from './modes';
-import { dropPlayedDay } from './rng';
+import { dropPlayedDay } from './daily';
 import { ASSIST_LINE, type EndedRun, finishRun, recordGameOver } from './run-record';
 import { playNotes, SUCCESS_NOTES } from './sfx';
 import { keyLabel } from './settings';

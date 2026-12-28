@@ -17,7 +17,7 @@ import {
   UFO_SPEED,
   WIDTH,
 } from './config';
-import type { Dice } from '../../shared/rng';
+import type { Dice } from '../../shared/daily';
 
 /**
  * Astro Blaster's rules, free of Phaser so they can be unit tested: how big a wave is and where its

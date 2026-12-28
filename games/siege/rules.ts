@@ -26,7 +26,7 @@ import {
   WAVE_DROP,
   WIDTH,
 } from './config';
-import type { Dice } from '../../shared/rng';
+import type { Dice } from '../../shared/daily';
 
 /**
  * Star Siege's rules, free of Phaser so they can be unit tested: how the formation marches and

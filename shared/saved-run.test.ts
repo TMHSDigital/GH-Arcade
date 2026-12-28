@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dailyRng } from './rng';
+import { dailyRng } from './daily';
 import { checksum, keepsProgress, readEnvelope, resolveRun, savedSlot, takeResumeChoice, whole, writeEnvelope } from './saved-run';
 import { installMemoryStorage } from './test-utils';
 

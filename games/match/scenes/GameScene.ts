@@ -44,7 +44,7 @@ import { ArcadeControls } from '../../../shared/controls';
 import { clockMs, frameMs } from '../../../shared/frame';
 import { type Dir, DIR_STEP, DIRS, HoldRepeat } from '../../../shared/hold-repeat';
 import { PauseController } from '../../../shared/pause';
-import { createRng, dailyOutcome, type DailyRun, dailyRunFrom, getDailyBest, type Rng } from '../../../shared/rng';
+import { dailyOutcome, type DailyRun, dailyRunFrom, type Dice, diceFor, getDailyBest } from '../../../shared/daily';
 import { endRun, SCENE } from '../../../shared/scenes';
 import { noise, tone } from '../../../shared/sfx';
 import { burstEmitter, dailyHudLabel, drawGrid, fadeInScene, floatText, hex, HUD_LABEL_STYLE, HUD_STYLE, impact, NEON, neonText, reducedMotion, showBanner } from '../../../shared/ui';
@@ -66,7 +66,7 @@ export class GameScene extends Phaser.Scene {
   private mode: Mode = 'timed';
   /** The daily challenge being played, or null in a normal game. */
   private daily: DailyRun | null = null;
-  private rng!: Rng;
+  private dice!: Dice;
   private board!: Board;
   /** 'idle' takes input; 'busy' while gems swap, clear or fall; 'over' once the run has ended. */
   private phase: 'idle' | 'busy' | 'over' = 'idle';
@@ -108,8 +108,8 @@ export class GameScene extends Phaser.Scene {
     // swaps give everyone the same boards.
     this.daily = dailyRunFrom(data, GAME_ID);
     this.mode = this.daily || data.mode === 'moves' ? 'moves' : 'timed';
-    this.rng = this.daily ? this.daily.rng('board') : createRng(Date.now());
-    this.board = fillBoard(this.rng.next, SIZE);
+    this.dice = diceFor(this.daily)('board');
+    this.board = fillBoard(this.dice.next, SIZE);
     // Busy until the opening deal has landed (see create), so no swap races the deal's tweens.
     this.phase = 'busy';
     this.score = 0;
@@ -378,7 +378,7 @@ export class GameScene extends Phaser.Scene {
 
   /** Clears whatever matches, lets the board fall, and goes again until nothing matches. */
   private cascade(chain: number, moved: Pos[] = []): void {
-    const result = step(this.board, this.rng.next, chain, moved);
+    const result = step(this.board, this.dice.next, chain, moved);
     if (!result) {
       this.afterCascade();
       return;
@@ -481,7 +481,7 @@ export class GameScene extends Phaser.Scene {
     showBanner(this, 'NO MOVES\nSHUFFLE', NEON.purple, BOARD_Y + BOARD_PX / 2);
     tone({ freq: 300, toFreq: 600, duration: 0.3, type: 'triangle', volume: 0.06 });
     this.time.delayedCall(500, () => {
-      reshuffle(this.board, this.rng.next);
+      reshuffle(this.board, this.dice.next);
       const keep = new Set<number>();
       this.board.grid.forEach((row, r) =>
         row.forEach((gem, c) => {

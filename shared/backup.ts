@@ -13,9 +13,9 @@ import { DEVICE_KEYS, isRecord, savedNumber, STORAGE_PREFIX as PREFIX } from './
 const APP = 'gh-arcade';
 const BACKUP_VERSION = 1;
 const HIGH_SCORE = /^[a-z0-9]+(-[a-z0-9]+)*:highscore$/;
-/** A daily challenge best from an older save, e.g. "stack:daily:2026-11-12"; shared/rng.ts folds these into the record below. */
+/** A daily challenge best from an older save, e.g. "stack:daily:2026-11-12"; shared/daily.ts folds these into the record below. */
 const DAILY_SCORE = /^[a-z0-9]+(-[a-z0-9]+)*:daily:\d{4}-\d{2}-\d{2}$/;
-/** A game's daily challenge bests by day, e.g. "stack:daily" (shared/rng.ts). */
+/** A game's daily challenge bests by day, e.g. "stack:daily" (shared/daily.ts). */
 const DAILY_RECORD = /^[a-z0-9]+(-[a-z0-9]+)*:daily$/;
 
 /**

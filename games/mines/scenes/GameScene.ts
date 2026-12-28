@@ -46,7 +46,7 @@ import { clockMs, frameMs } from '../../../shared/frame';
 import { GridCursor } from '../../../shared/grid-cursor';
 import { ownControls } from '../../../shared/own-controls';
 import { PauseController } from '../../../shared/pause';
-import { dailyOutcome, type DailyRun } from '../../../shared/rng';
+import { dailyOutcome, type DailyRun } from '../../../shared/daily';
 import { keepsProgress, resolveRun } from '../../../shared/saved-run';
 import { endRun, SCENE } from '../../../shared/scenes';
 import { getSettings } from '../../../shared/settings';

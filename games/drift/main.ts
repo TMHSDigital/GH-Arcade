@@ -9,7 +9,7 @@ import { markRunStart, notePlayedFrame, runAssisted, simDelta } from '../../shar
 import { linkedDay, modeAsked, scoreToBeat, takeBeatResult } from '../../shared/modes';
 import { ownHelp } from '../../shared/own-controls';
 import { announcePause, PAUSE_REQUEST_EVENT } from '../../shared/pause-events';
-import { DAILY_KEEP, DAILY_MODE_LABEL, dailyOutcome, type DailyRun, dailyRunFrom, dailySeed, dropPlayedDay, getDailyBest, playedDaily } from '../../shared/rng';
+import { DAILY_KEEP, DAILY_MODE_LABEL, dailyOutcome, type DailyRun, dailyRunFrom, dailySeed, dropPlayedDay, getDailyBest, playedDaily } from '../../shared/daily';
 import { recordGameOver } from '../../shared/run-record';
 import { getSettings, helpKeys, keyCodesFor, keyLabel, nextGameSpeed, nextTouchScale, onSettingsChange, type TouchSettings, updateSettings } from '../../shared/settings';
 import { isMuted, setMuted, tone } from '../../shared/sfx';

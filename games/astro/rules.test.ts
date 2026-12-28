@@ -55,7 +55,8 @@ import {
   waveRockSpot,
   wrap,
 } from './rules';
-import { createRng, type Dice, diceFor } from '../../shared/rng';
+import { type Dice, diceFor } from '../../shared/daily';
+import { createRng, rngFrom } from '../../shared/rng';
 
 const TAU = Math.PI * 2;
 const CENTER = { x: WIDTH / 2, y: HEIGHT / 2 };
@@ -71,11 +72,9 @@ function scripted(values: number[]): Dice {
     return values[i++];
   };
   return {
-    next,
-    between: (min, max) => min + Math.floor(next() * (max - min + 1)),
+    ...rngFrom(next),
     float: (min, max) => min + next() * (max - min),
     chance: (p) => next() < p,
-    pick: (list) => list[Math.floor(next() * list.length)],
   };
 }
 

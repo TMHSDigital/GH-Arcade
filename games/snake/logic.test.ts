@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dailyRng } from '../../shared/rng';
+import { dailyRng } from '../../shared/daily';
 import { BONUS_BASE_POINTS, COLS, FOOD_POINTS, GAME_ID, MIN_STEP_MS, ROWS, START_STEP_MS, STEP_SPEEDUP_MS, TURN_BUFFER } from './config';
 import { advance, bonusPoints, type Cell, DIRS, foodPoints, freeCells, nextStepMs, queueTurn, resolveStep, type StepSnake } from './logic';
 

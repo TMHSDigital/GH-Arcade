@@ -27,7 +27,7 @@ import { clockMs, frameMs } from '../../../shared/frame';
 import { GridCursor } from '../../../shared/grid-cursor';
 import { ownControls } from '../../../shared/own-controls';
 import { PauseController } from '../../../shared/pause';
-import { createRng, dailyOutcome, type DailyRun } from '../../../shared/rng';
+import { dailyOutcome, type DailyRun, diceFor } from '../../../shared/daily';
 import { keepsProgress, resolveRun } from '../../../shared/saved-run';
 import { endRun, SCENE } from '../../../shared/scenes';
 import { playNotes, tone } from '../../../shared/sfx';
@@ -125,8 +125,7 @@ export class GameScene extends Phaser.Scene {
     if (this.resumed && !this.daily) {
       this.puzzle = puzzleFromPicture(this.resumed.picture, n);
     } else {
-      const next = this.daily ? this.daily.rng('puzzle').next : createRng(Math.floor(Math.random() * 0x100000000)).next;
-      this.puzzle = generatePuzzle(this.diff, next);
+      this.puzzle = generatePuzzle(this.diff, diceFor(this.daily)('puzzle').next);
       // A saved daily puzzle must be the puzzle everyone has today, or it is not carried on.
       if (this.resumed && !this.resumed.picture.every((cell, i) => cell === this.puzzle.picture[i])) this.resumed = null;
     }

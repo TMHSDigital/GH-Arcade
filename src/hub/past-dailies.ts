@@ -1,9 +1,9 @@
 import { DAY_PARAM, linkedDay, modeQuery } from '../../shared/modes';
-import { DAILY_KEEP, DAILY_MODE_LABEL } from '../../shared/rng';
+import { DAILY_KEEP, DAILY_MODE_LABEL } from '../../shared/daily';
 
 /**
  * The rules behind the hub's links to earlier daily challenges. A game plays a linked day as a
- * replay: the same board, with nothing written to the daily results (dailyRunFrom in shared/rng.ts).
+ * replay: the same board, with nothing written to the daily results (dailyRunFrom in shared/daily.ts).
  * No DOM and no storage here: the days are passed in as yyyy-mm-dd dates.
  */
 

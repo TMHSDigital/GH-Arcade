@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { GAME_ID, GROUND_Y, WIDTH } from '../config';
 import { drawSky } from '../draw';
 import { frameSeconds } from '../../../shared/frame';
-import { DAILY_MODES } from '../../../shared/rng';
+import { DAILY_MODES } from '../../../shared/daily';
 import { buildMenu, SCENE } from '../../../shared/scenes';
 import { helpKeys } from '../../../shared/settings';
 import { NEON, reducedMotion } from '../../../shared/ui';

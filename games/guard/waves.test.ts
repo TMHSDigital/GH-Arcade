@@ -22,7 +22,8 @@ import {
 } from './config';
 import { isTarget } from './field';
 import { generateWave, threatTotal, waveCounts, waveSeconds, waveSpeed } from './waves';
-import { createRng, dailyRng } from '../../shared/rng';
+import { dailyRng } from '../../shared/daily';
+import { createRng } from '../../shared/rng';
 
 const KINDS: ThreatKind[] = ['meteor', 'splitter', 'dart', 'carrier'];
 const WAVES = Array.from({ length: 30 }, (_, i) => i + 1);

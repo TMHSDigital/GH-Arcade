@@ -1,5 +1,5 @@
 import type { GameEntry } from '../../games/registry';
-import { dailySeed, getDailyBest, msUntilNextDaily, playedDaily, waitText } from '../../shared/rng';
+import { dailySeed, getDailyBest, msUntilNextDaily, playedDaily, waitText } from '../../shared/daily';
 import { openSharePanel } from '../../shared/share-panel';
 import { shareResult } from '../../shared/share';
 import { showToast } from '../../shared/toast';

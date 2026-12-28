@@ -14,7 +14,7 @@ import { markRunStart } from '../../../shared/frame';
 import { HoldRepeat } from '../../../shared/hold-repeat';
 import { ownControls, ownHelp } from '../../../shared/own-controls';
 import { PauseController } from '../../../shared/pause';
-import { dailyOutcome, type DailyRun, dailyRunFrom } from '../../../shared/rng';
+import { dailyOutcome, type DailyRun, dailyRunFrom } from '../../../shared/daily';
 import { endRun, finishRun, SCENE } from '../../../shared/scenes';
 import { keyLabel } from '../../../shared/settings';
 import { tone, playNotes, SUCCESS_NOTES } from '../../../shared/sfx';

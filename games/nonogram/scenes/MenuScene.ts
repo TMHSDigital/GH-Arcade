@@ -4,7 +4,7 @@ import { EXTRA_CONTROLS } from '../controls';
 import { loadSavedGame } from '../saved';
 import { formatTime, loadBestTimes } from '../scoring';
 import { ownHelp } from '../../../shared/own-controls';
-import { continueModes, DAILY_MODE_LABEL } from '../../../shared/rng';
+import { continueModes, DAILY_MODE_LABEL } from '../../../shared/daily';
 import { takeResumeChoice } from '../../../shared/saved-run';
 import { buildMenu, SCENE } from '../../../shared/scenes';
 import { helpKeys } from '../../../shared/settings';

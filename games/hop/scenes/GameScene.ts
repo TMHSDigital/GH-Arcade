@@ -38,7 +38,7 @@ import { trophiesFor } from '../../../shared/achievements';
 import { ArcadeControls } from '../../../shared/controls';
 import { frameSeconds } from '../../../shared/frame';
 import { PauseController } from '../../../shared/pause';
-import { dailyOutcome, type DailyRun, dailyRunFrom, type Rng } from '../../../shared/rng';
+import { dailyOutcome, type DailyRun, dailyRunFrom, diceFor } from '../../../shared/daily';
 import { endRun, SCENE } from '../../../shared/scenes';
 import { noise, playNotes, tone } from '../../../shared/sfx';
 import { bakeTexture, StampLayer } from '../../../shared/stamps';
@@ -59,8 +59,9 @@ export class GameScene extends Phaser.Scene {
   private orbUntil = 0;
   /** The daily challenge being played, or null in a normal game. */
   private daily: DailyRun | null = null;
-  /** Daily challenge only: the seeded orb schedule, and when (in `elapsed` ms) the next orb is due. */
-  private orbRng: Rng | null = null;
+  /** Random choices by part: seeded in a daily challenge, Math.random otherwise. */
+  private dice = diceFor(null);
+  /** Daily challenge only: when (in `elapsed` ms) the next orb is due. */
   private nextOrbAt = 0;
 
   /** Player position: x in pixels within the grid (floats while riding), row on the grid. */
@@ -101,8 +102,8 @@ export class GameScene extends Phaser.Scene {
   init(data: { daily?: boolean } = {}): void {
     // Daily challenge: lanes and bonus orbs are seeded from the date, so everyone gets the same game today.
     this.daily = dailyRunFrom(data, GAME_ID);
-    this.orbRng = this.daily?.rng('orbs') ?? null;
-    this.nextOrbAt = this.orbRng ? orbWait(this.orbRng.next) : 0;
+    this.dice = diceFor(this.daily);
+    this.nextOrbAt = this.daily ? orbWait(this.dice('orbs').next) : 0;
     this.score = 0;
     this.lives = START_LIVES;
     this.level = 1;
@@ -135,7 +136,7 @@ export class GameScene extends Phaser.Scene {
 
   private startLevel(): void {
     // Each level has its own sequence, so its layout does not depend on anything that happened before it.
-    this.lanes = buildLanes(this.level, this.daily?.rng(`lanes:${this.level}`).next);
+    this.lanes = buildLanes(this.level, this.dice(`lanes:${this.level}`).next);
     this.docks = DOCK_COLS.map(() => false);
     this.levelText.setText(`LV ${this.level}`);
     this.resetHopper();
@@ -187,7 +188,7 @@ export class GameScene extends Phaser.Scene {
 
     moveLanes(this.lanes, dt);
     if (this.orbDock >= 0 && this.elapsed > this.orbUntil) this.orbDock = -1;
-    if (this.orbDock < 0 && (this.orbRng ? this.elapsed >= this.nextOrbAt : Math.random() < dt / 9)) this.placeOrb();
+    if (this.orbDock < 0 && (this.daily ? this.elapsed >= this.nextOrbAt : Math.random() < dt / 9)) this.placeOrb();
 
     if (this.alive && !this.busy && !this.over) {
       if (this.hop) {
@@ -267,9 +268,9 @@ export class GameScene extends Phaser.Scene {
   private placeOrb(): void {
     const free = freeDocks(this.docks);
     if (!free.length) return;
-    this.orbDock = this.orbRng ? this.orbRng.pick(free) : Phaser.Utils.Array.GetRandom(free);
+    this.orbDock = this.dice('orbs').pick(free);
     this.orbUntil = this.elapsed + 6000;
-    if (this.orbRng) this.nextOrbAt = this.orbUntil + orbWait(this.orbRng.next);
+    if (this.daily) this.nextOrbAt = this.orbUntil + orbWait(this.dice('orbs').next);
   }
 
   private die(reason: string): void {

@@ -1,6 +1,6 @@
 import type { GameEntry } from '../../games/registry';
 import { modeQuery } from '../../shared/modes';
-import { DAILY_MODE_LABEL, dayNumber } from '../../shared/rng';
+import { DAILY_MODE_LABEL, dayNumber } from '../../shared/daily';
 import { isRecord, STORAGE_PREFIX } from '../../shared/storage';
 
 /**

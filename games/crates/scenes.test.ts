@@ -123,7 +123,7 @@ describe('Crates daily', () => {
     const scene = Object.assign(new GameScene() as object, base, { events: new FakeEmitter(), sys: { settings: { data: { daily: true } } }, build }) as unknown as Daily;
     scene.init({ daily: true });
     expect(scene.phase).toBe('making');
-    const rng = await import('../../shared/rng');
+    const daily = await import('../../shared/daily');
     const { startDaily } = await import('./daily');
     Object.assign(scene, { making: startDaily(scene.daily as never) });
     for (let i = 0; i < 5000 && scene.phase === 'making'; i++) scene.update(0, 16);
@@ -133,7 +133,7 @@ describe('Crates daily', () => {
 
     Object.assign(scene, { puzzle: { moves: par }, hints: 2 });
     scene.next();
-    expect(calls.start).toHaveBeenCalledWith('GameOver', expect.objectContaining({ gameId: 'crates', score: 900, ownScore: true, note: `${par} MOVES   PAR ${par}   2 HINTS`, daily: rng.dailySeed(), dailyPast: false, restartData: { daily: true } }));
+    expect(calls.start).toHaveBeenCalledWith('GameOver', expect.objectContaining({ gameId: 'crates', score: 900, ownScore: true, note: `${par} MOVES   PAR ${par}   2 HINTS`, daily: daily.dailySeed(), dailyPast: false, restartData: { daily: true } }));
 
     // PLAY AGAIN has the level ready and shows it at once.
     scene.init({ daily: true });

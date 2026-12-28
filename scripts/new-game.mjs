@@ -23,7 +23,7 @@ const USAGE = [
   '  --description: the hub card description',
 ].join('\n');
 
-/** The registry tag of a game with a Daily mode (DAILY_TAG in shared/rng.ts). */
+/** The registry tag of a game with a Daily mode (DAILY_TAG in shared/daily.ts). */
 const DAILY_TAG = 'daily';
 
 // eslint-disable-next-line no-control-regex -- rejecting control characters is the point
@@ -176,7 +176,7 @@ export function formatNextSteps(slug, options = {}) {
     `  - games/${slug}/trophies.ts: add trophies for the game (optional)`,
     '  - Keep the scene keys Menu, Game and GameOver (SCENE in shared/scenes.ts); pause and game over rely on them',
     ...(options.daily
-      ? ["  - Daily mode: take every random number that shapes a run from this.daily.rng('<part>'), as the dots do (CONTRIBUTING.md, \"Daily mode\")"]
+      ? ["  - Daily mode: take every random number that shapes a run from this.dice('<part>'), as the dots do (CONTRIBUTING.md, \"Daily mode\")"]
       : []),
   ].join('\n');
 }

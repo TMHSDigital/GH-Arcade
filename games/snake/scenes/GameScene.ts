@@ -20,7 +20,7 @@ import { ArcadeControls } from '../../../shared/controls';
 import { frameMs } from '../../../shared/frame';
 import { PauseController } from '../../../shared/pause';
 import { phoneChooses, phonePage, phoneResults } from '../../../shared/phone-menu';
-import { dailyOutcome, type DailyRun, dailyRunFrom, type Rng } from '../../../shared/rng';
+import { dailyOutcome, type DailyRun, dailyRunFrom, diceFor } from '../../../shared/daily';
 import { endRun, SCENE, showMatchResult } from '../../../shared/scenes';
 import { noise, playNotes, tone } from '../../../shared/sfx';
 import { bakeTexture, StampLayer } from '../../../shared/stamps';
@@ -92,8 +92,8 @@ export class GameScene extends Phaser.Scene {
   private versus = false;
   /** The daily challenge being played, or null in a normal game. */
   private daily: DailyRun | null = null;
-  /** Daily challenge only: the seeded generator that places food and bonus stars. */
-  private cellRng: Rng | null = null;
+  /** Random choices: seeded in a daily challenge, Math.random otherwise. */
+  private dice = diceFor(null);
   private readonly gradients = new Map<number, number[]>();
   private wins: [number, number] = [0, 0];
   private round = 1;
@@ -129,7 +129,7 @@ export class GameScene extends Phaser.Scene {
     // Daily challenge (solo): food and bonus stars are seeded from the date, so everyone who steers
     // the same way gets the same game today.
     this.daily = this.versus ? null : dailyRunFrom(data, GAME_ID);
-    this.cellRng = this.daily?.rng() ?? null;
+    this.dice = diceFor(this.daily);
     this.wins = data.wins ?? [0, 0];
     this.round = data.round ?? 1;
     this.players = [];
@@ -503,7 +503,7 @@ export class GameScene extends Phaser.Scene {
     if (this.food && !opening) taken.push(this.food);
     if (this.bonus) taken.push(this.bonus.cell);
     const free = freeCells(taken);
-    return this.cellRng ? this.cellRng.pick(free) : Phaser.Utils.Array.GetRandom(free);
+    return this.dice().pick(free);
   }
 
 }

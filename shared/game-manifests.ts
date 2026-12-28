@@ -18,7 +18,7 @@ export interface GameManifest {
   SAVE_KEYS?: Readonly<Record<string, SaveKeyMerge>>;
   /**
    * Storage key of the unfinished board the game offers on CONTINUE, so its hub card can say one is
-   * waiting. What is saved there has a `day`: 0, or for a daily its date as a number (dayNumber in shared/rng.ts).
+   * waiting. What is saved there has a `day`: 0, or for a daily its date as a number (dayNumber in shared/daily.ts).
    */
   UNFINISHED_KEY?: string;
   /** The game's own wording of its arcade best for the hub card; null hides it. */

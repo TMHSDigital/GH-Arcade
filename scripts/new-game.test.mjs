@@ -153,10 +153,10 @@ describe('scaffold options', () => {
     for (const { name, text } of gameFiles('dated')) expect(text, name).not.toMatch(/[+-]daily/);
     const menu = sceneText('dated', 'MenuScene.ts');
     const game = sceneText('dated', 'GameScene.ts');
-    expect(menu).toContain("import { DAILY_MODES } from '../../../shared/rng';");
+    expect(menu).toContain("import { DAILY_MODES } from '../../../shared/daily';");
     expect(menu).toContain('      modes: DAILY_MODES,\n');
     expect(game).toContain('    this.daily = dailyRunFrom(data, GAME_ID);\n');
-    expect(game).toContain("this.daily.rng('dots')");
+    expect(game).toContain("this.dice('dots')");
     expect(game).toContain('...dailyOutcome(this.daily)');
     expect(game).toContain('dailyHudLabel(');
     // The plain variant of each replaced line is gone: one init, one endRun, one dot placement.

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { drawMark } from '../art';
 import { GAME_ID, HEIGHT, MODES, PAD_COUNT, WIDTH } from '../config';
-import { DAILY_MODE_LABEL } from '../../../shared/rng';
+import { DAILY_MODE_LABEL } from '../../../shared/daily';
 import { buildMenu, SCENE } from '../../../shared/scenes';
 import { helpKeys } from '../../../shared/settings';
 import { drawGrid, HUD_LABEL_STYLE, NEON, reducedMotion } from '../../../shared/ui';

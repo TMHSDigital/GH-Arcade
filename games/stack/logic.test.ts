@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dailyRng } from '../../shared/rng';
+import { dailyRng } from '../../shared/daily';
 import {
   Bag,
   type Board,

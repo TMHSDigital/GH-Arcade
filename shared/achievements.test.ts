@@ -533,10 +533,10 @@ describe('recordDailyPlay', () => {
   /** Finishes a game's daily on a day the way the game-over screen does: the result first, then the report. */
   async function freshDaily() {
     const { a } = await fresh();
-    const rng = await import('./rng');
+    const daily = await import('./daily');
     const play = (game: string, on: string) => {
-      const first = !rng.playedDaily(game, on);
-      rng.submitDailyScore(game, 10, on);
+      const first = !daily.playedDaily(game, on);
+      daily.submitDailyScore(game, 10, on);
       a.recordDailyPlay(on, first);
     };
     return { a, play };

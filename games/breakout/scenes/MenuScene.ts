@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { COLORS, EDITOR_SCENE, GAME_ID, HEIGHT, ROW_COLORS, WIDTH } from '../config';
 import { linkedLevel, withoutLevel } from '../levels';
 import { announce } from '../../../shared/announce';
-import { DAILY_MODES } from '../../../shared/rng';
+import { DAILY_MODES } from '../../../shared/daily';
 import { buildMenu, SCENE } from '../../../shared/scenes';
 import { helpKeys } from '../../../shared/settings';
 import { neonText, reducedMotion } from '../../../shared/ui';

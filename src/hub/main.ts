@@ -3,7 +3,7 @@ import { GAMES, type GameEntry, thumbnailUrl } from '../../games/registry';
 import { registerOffline } from '../../shared/pwa';
 import { getHighScore, getStats, trophyProgress, unplayedGames } from '../../shared/achievements';
 import { GAME_MANIFESTS } from '../../shared/game-manifests';
-import { DAILY_TAG, dailySeed, getDailyBest, playedDaily } from '../../shared/rng';
+import { DAILY_TAG, dailySeed, getDailyBest, playedDaily } from '../../shared/daily';
 import { loadJSON, saveJSON } from '../../shared/storage';
 import { initStorageNotice } from '../../shared/storage-notice';
 import { type BestLabel, boardWaiting, cardBest, cardHref, isNew, lastPlayedSlug, matchesSearch, NOT_PLAYED, passesFilters, shouldRenderForStorage, type Sort, sorted, validFilters, validSort } from './cards';

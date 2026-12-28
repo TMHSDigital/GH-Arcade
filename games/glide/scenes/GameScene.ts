@@ -18,7 +18,7 @@ import { getHighScore, trophiesFor } from '../../../shared/achievements';
 import { ArcadeControls } from '../../../shared/controls';
 import { frameSeconds } from '../../../shared/frame';
 import { PauseController } from '../../../shared/pause';
-import { dailyOutcome, type DailyRun, dailyRunFrom } from '../../../shared/rng';
+import { dailyOutcome, type DailyRun, dailyRunFrom, diceFor } from '../../../shared/daily';
 import { endRun, SCENE } from '../../../shared/scenes';
 import { noise, tone } from '../../../shared/sfx';
 import { bakeTexture } from '../../../shared/stamps';
@@ -83,7 +83,7 @@ export class GameScene extends Phaser.Scene {
   init(data: { daily?: boolean } = {}): void {
     // Daily: the cavern is seeded from the date, so everyone flies the same one today.
     this.daily = dailyRunFrom(data, GAME_ID);
-    this.cave = new Cave(this.daily ? this.daily.rng('cave').next : Math.random);
+    this.cave = new Cave(diceFor(this.daily)('cave').next);
     this.flight = { scroll: 0, glider: { y: START_Y, vy: 0 }, tally: newTally(), hovering: true };
     this.alive = true;
     this.thrusting = false;

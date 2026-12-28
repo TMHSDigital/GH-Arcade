@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { drawGem } from '../art';
 import { loadBests } from '../best';
 import { GAME_ID, GEM_TINTS, HEIGHT, MOVES, TIMED_SECONDS, WIDTH } from '../config';
-import { DAILY_MODE_LABEL } from '../../../shared/rng';
+import { DAILY_MODE_LABEL } from '../../../shared/daily';
 import { buildMenu, SCENE } from '../../../shared/scenes';
 import { helpKeys } from '../../../shared/settings';
 import { drawGrid, HUD_LABEL_STYLE, hex, NEON, reducedMotion } from '../../../shared/ui';

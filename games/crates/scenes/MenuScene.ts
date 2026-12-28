@@ -4,7 +4,7 @@ import { EXTRA_CONTROLS } from '../controls';
 import { LEVELS } from '../levels';
 import { loadProgress, solvedCount } from '../progress';
 import { ownHelp } from '../../../shared/own-controls';
-import { DAILY_MODES } from '../../../shared/rng';
+import { DAILY_MODES } from '../../../shared/daily';
 import { buildMenu, SCENE } from '../../../shared/scenes';
 import { helpKeys } from '../../../shared/settings';
 import { drawGrid, NEON, neonText, reducedMotion } from '../../../shared/ui';

@@ -1,4 +1,5 @@
-import type { DailyRun, Rng } from '../../shared/rng';
+import type { DailyRun } from '../../shared/daily';
+import type { Rng } from '../../shared/rng';
 import { DAILY_HINT_COST } from './config';
 import { DIRS, type Dir, type Level, levelScore, parseLevel, step } from './rules';
 import { beginSearch, type Solution } from './solver';

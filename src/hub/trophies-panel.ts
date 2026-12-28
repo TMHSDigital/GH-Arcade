@@ -5,7 +5,7 @@ import { afterJump } from './navigation';
 import { type GameStats, getAssistScores, getCounter, getStats, getTopScores, isUnlocked, resetTrophies, type TopScore, TROPHIES, type Trophy, unlockedAt, unplayedGames } from '../../shared/achievements';
 import { canReplay, missedDays, pastDailyHref } from './past-dailies';
 import { dailiesTodayText } from './dailies-today';
-import { arcadeDailyStreak, dailiesPlayed, DAILY_TAG, dailySeed, dailyStreak, getDailyHistory } from '../../shared/rng';
+import { arcadeDailyStreak, dailiesPlayed, DAILY_TAG, dailySeed, dailyStreak, getDailyHistory } from '../../shared/daily';
 import { onExternalChange } from '../../shared/storage';
 
 const gameTitles: Record<string, string> = Object.fromEntries(GAMES.map((g) => [g.slug, g.title]));
@@ -51,7 +51,7 @@ function dailyLine(game: string, plays: number, daily: NonNullable<TrophySection
   const missed = missedDays((day) => day in history, today);
   const line = days.length ? `<p class="daily-history">Daily${streak > 1 ? `, ${streak} days in a row` : ''}: ${results}</p>` : '';
   if (!missed.length && !days.some((day) => canReplay(day, today))) return line;
-  // Said beside the links, as the game-over screen of a replay says it (pastDailyLine in shared/rng.ts).
+  // Said beside the links, as the game-over screen of a replay says it (pastDailyLine in shared/daily.ts).
   const note = `Earlier days open as replays, which do not count toward today's result or the streak.`;
   return `${line}<p class="daily-history replays">${note}${missed.length ? ` Missed: ${missed.map((day) => replayLink(game, day)).join(' · ')}` : ''}</p>`;
 }

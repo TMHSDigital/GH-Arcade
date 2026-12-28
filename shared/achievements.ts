@@ -1,7 +1,7 @@
 import { GAMES } from '../games/registry';
 import { runAssisted } from './frame';
 import { GAME_MANIFESTS } from './game-manifests';
-import { arcadeDailyStreak, DAILY_TAG, dailiesPlayed } from './rng';
+import { arcadeDailyStreak, DAILY_TAG, dailiesPlayed } from './daily';
 import { normaliseTop, numberMap, TOP_SIZE, type TopScore } from './saved-shapes';
 import { isRecord, loadJSON, onExternalChange, removeJSON, saveJSON, savedNumber, STORAGE_PREFIX } from './storage';
 import type { Trophy, TrophyDef } from './trophy-types';

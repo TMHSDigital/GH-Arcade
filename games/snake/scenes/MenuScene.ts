@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_ID, HEIGHT, WIDTH } from '../config';
 import { phoneLobby } from '../../../shared/phone-menu';
-import { DAILY_MODE_LABEL } from '../../../shared/rng';
+import { DAILY_MODE_LABEL } from '../../../shared/daily';
 import { buildMenu, SCENE } from '../../../shared/scenes';
 import { helpKeys, seatHelpKeys } from '../../../shared/settings';
 import { drawGrid, NEON, reducedMotion } from '../../../shared/ui';

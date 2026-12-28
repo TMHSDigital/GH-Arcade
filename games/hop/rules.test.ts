@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dailyRng } from '../../shared/rng';
+import { dailyRng } from '../../shared/daily';
 import { CELL, COLS, DOCK_COLS, DOCK_WIDTH, LANES, POINTS_DOCK, POINTS_ORB, POINTS_PER_SECOND_LEFT, SPEED_PER_LEVEL, START_COL, START_ROW } from './config';
 import {
   buildLanes,

@@ -12,7 +12,7 @@ describe('a run with a score of its own', () => {
   it('counts as a play and as the day\'s result, and leaves the best scores alone', async () => {
     const { recordGameOver } = await import('./run-record');
     const { getHighScore, getStats, getTopScores } = await import('./achievements');
-    const { getDailyBest } = await import('./rng');
+    const { getDailyBest } = await import('./daily');
     recordGameOver({ gameId: 'crates', score: 400 });
     const daily = recordGameOver({ gameId: 'crates', score: 950, daily: '2026-12-27', ownScore: true });
     expect(daily).toMatchObject({ isRecord: false, rank: 0 });

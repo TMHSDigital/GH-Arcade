@@ -23,7 +23,8 @@ import {
   SLOW_FACTOR,
   velocityAt,
 } from './rules';
-import { createRng, type Dice, diceFor } from '../../shared/rng';
+import { type Dice, diceFor } from '../../shared/daily';
+import { createRng } from '../../shared/rng';
 
 /** Seeded dice by part, as a Daily run has: the same `seed` gives the same rolls. */
 const seededParts = (seed: string): ((part: string) => Dice) =>

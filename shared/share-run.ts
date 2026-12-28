@@ -1,4 +1,4 @@
-import { DAILY_MODE_LABEL } from './rng';
+import { DAILY_MODE_LABEL } from './daily';
 import { modeQuery, withBeat } from './modes';
 import { resultText, shareResult } from './share';
 import { openSharePanel, type SharePanel } from './share-panel';

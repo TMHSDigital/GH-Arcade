@@ -102,7 +102,7 @@ describe('finishRun', () => {
 describe('recordGameOver', () => {
   it('records a daily run as the result of its day and words its line', async () => {
     const { recordGameOver } = await fresh();
-    const { getDailyBest } = await import('./rng');
+    const { getDailyBest } = await import('./daily');
     const first = recordGameOver({ gameId: 'hop', score: 1200, detail: 'REACHED LEVEL 3', daily: '2026-11-13' });
     expect(getDailyBest('hop', '2026-11-13')).toBe(1200);
     expect(first.detail).toBe('DAILY 2026-11-13   NEW BEST TODAY');
@@ -115,7 +115,7 @@ describe('recordGameOver', () => {
 
   it('does not record a replay of an earlier day', async () => {
     const { recordGameOver } = await fresh();
-    const { getDailyHistory } = await import('./rng');
+    const { getDailyHistory } = await import('./daily');
     const result = recordGameOver({ gameId: 'hop', score: 700, detail: 'REACHED LEVEL 2', daily: '2026-11-13', dailyPast: true });
     expect(getDailyHistory('hop')).toEqual({});
     expect(result.detail).toBe("CHALLENGE 2026-11-13   NOT TODAY'S DAILY");
@@ -123,7 +123,7 @@ describe('recordGameOver', () => {
 
   it('leaves the daily results alone for a normal run and keeps its detail line', async () => {
     const { recordGameOver } = await fresh();
-    const { getDailyHistory } = await import('./rng');
+    const { getDailyHistory } = await import('./daily');
     expect(recordGameOver({ gameId: 'hop', score: 500, detail: 'REACHED LEVEL 2' }).detail).toBe('REACHED LEVEL 2');
     expect(getDailyHistory('hop')).toEqual({});
   });
@@ -221,7 +221,7 @@ describe('endRun in the TURNS mode', () => {
     clearUi();
     const { endRun } = await fresh();
     const { getCounter, getHighScore, getStats } = await import('./achievements');
-    const { getDailyHistory } = await import('./rng');
+    const { getDailyHistory } = await import('./daily');
     const { secondTurnData, setTurnRun } = await import('./turns');
     setTurnRun(true);
     const { scene, starts } = fakeScene(secondTurnData({ turns: true }, 1200));
@@ -440,7 +440,7 @@ describe('shared score-to-beat links', () => {
     clearUi();
     const { ArcadeGameOverScene, buildMenu } = await fresh();
     const { getHighScore, getStats, getTopScores } = await import('./achievements');
-    const { getDailyHistory } = await import('./rng');
+    const { getDailyHistory } = await import('./daily');
     const { location, replaceState } = installLocation('?mode=daily&day=2026-11-13&beat=12400', '/games/stack/', '#top');
 
     const over = Object.assign(new ArcadeGameOverScene(), uiScene());

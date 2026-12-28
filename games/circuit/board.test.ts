@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createRng, dailyRng } from '../../shared/rng';
+import { dailyRng } from '../../shared/daily';
+import { createRng } from '../../shared/rng';
 import { BOARDS, WINDING } from './config';
 import {
   arms,

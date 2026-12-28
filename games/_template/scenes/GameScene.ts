@@ -3,7 +3,7 @@ import { DOT_POINTS, GAME_ID, HEIGHT, ROUND_SECONDS, SPEED, WIDTH } from '../con
 import { ArcadeControls } from '../../../shared/controls';
 import { frameSeconds } from '../../../shared/frame';
 import { PauseController } from '../../../shared/pause';
-// +daily import { dailyOutcome, type DailyRun, dailyRunFrom } from '../../../shared/rng';
+// +daily import { dailyOutcome, type DailyRun, dailyRunFrom, diceFor } from '../../../shared/daily';
 import { endRun, SCENE } from '../../../shared/scenes';
 import { tone } from '../../../shared/sfx';
 import { addGlow, drawGrid, fadeInScene, hudText, NEON } from '../../../shared/ui'; // -daily
@@ -26,8 +26,8 @@ export class GameScene extends Phaser.Scene {
   private hud!: Phaser.GameObjects.Text;
   // +daily /** The daily challenge being played, or null in a normal game. */
   // +daily private daily: DailyRun | null = null;
-  // +daily /** Where the dots come from: the day's seed in a Daily run, so everyone gets the same ones. */
-  // +daily private random: () => number = Math.random;
+  // +daily /** Random choices by part: from the day's seed in a Daily run, so everyone gets the same ones, else Math.random. */
+  // +daily private dice = diceFor(null);
 
   constructor() {
     super(SCENE.game);
@@ -36,14 +36,14 @@ export class GameScene extends Phaser.Scene {
   /**
    * Scenes are reused between runs, so reset every run's state here rather than in field
    * initialisers. `data` is what the menu or PLAY AGAIN started the scene with. For a Daily mode, // -daily
-   * read it with dailyRunFrom(data, GAME_ID) from shared/rng.ts and seed the run from its rng(). // -daily
+   * read it with dailyRunFrom(data, GAME_ID) from shared/daily.ts and roll with diceFor(). // -daily
    // +daily * initialisers. `data` is what the menu or PLAY AGAIN started the scene with: `{ daily: true }`
-   // +daily * for a Daily run. Take every random number that shapes the run from this.daily.rng('<part>').
+   // +daily * for a Daily run. Take every random number that shapes the run from this.dice('<part>').
    */
   init(_data: object = {}): void { // -daily
   // +daily init(data: { daily?: boolean } = {}): void {
     // +daily this.daily = dailyRunFrom(data, GAME_ID);
-    // +daily this.random = this.daily ? this.daily.rng('dots').next : Math.random;
+    // +daily this.dice = diceFor(this.daily);
     this.score = 0;
     this.timeLeft = ROUND_SECONDS;
     this.over = false;
@@ -99,6 +99,7 @@ export class GameScene extends Phaser.Scene {
   private moveDot(): void {
     this.dot.setPosition(Phaser.Math.Between(40, WIDTH - 40), Phaser.Math.Between(60, HEIGHT - 60)); // -daily
     // +daily // Two numbers per dot whatever the player does, so the nth dot is in the same place for everyone.
-    // +daily this.dot.setPosition(40 + this.random() * (WIDTH - 80), 60 + this.random() * (HEIGHT - 120));
+    // +daily const dots = this.dice('dots');
+    // +daily this.dot.setPosition(dots.float(40, WIDTH - 40), dots.float(60, HEIGHT - 60));
   }
 }

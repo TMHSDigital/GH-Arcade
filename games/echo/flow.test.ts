@@ -220,7 +220,7 @@ describe('TURNS mode', () => {
     const { GameScene } = await import('./scenes/GameScene');
     const { loadBests } = await import('./best');
     const achievements = await import('../../shared/achievements');
-    const rng = await import('../../shared/rng');
+    const daily = await import('../../shared/daily');
     const turns = await import('../../shared/turns');
 
     const hud: { x: number; text: string }[] = [];
@@ -288,7 +288,7 @@ describe('TURNS mode', () => {
     expect(achievements.isUnlocked('echo.round')).toBe(false);
     expect(achievements.isUnlocked('echo.perfect')).toBe(false);
     expect(loadBests()).toEqual({ classic: 0, blitz: 0 });
-    expect(rng.getDailyHistory('echo')).toEqual({});
+    expect(daily.getDailyHistory('echo')).toEqual({});
 
     ui.fades.length = 0;
     ui.onStart.forEach((fn) => fn());
@@ -314,7 +314,7 @@ describe('TURNS mode', () => {
     expect(achievements.isUnlocked('echo.round')).toBe(false);
     expect(achievements.isUnlocked('echo.perfect')).toBe(false);
     expect(loadBests()).toEqual({ classic: 0, blitz: 0 });
-    expect(rng.getDailyHistory('echo')).toEqual({});
+    expect(daily.getDailyHistory('echo')).toEqual({});
     const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i) ?? '');
     expect(keys.filter((key) => key.includes('daily') || key.includes('mode-best'))).toEqual([]);
   });

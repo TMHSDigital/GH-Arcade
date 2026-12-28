@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { Cave } from '../cave';
 import { GAME_ID, HEIGHT, SEGMENT, WIDTH } from '../config';
-import { createRng, DAILY_MODES } from '../../../shared/rng';
+import { DAILY_MODES } from '../../../shared/daily';
+import { createRng } from '../../../shared/rng';
 import { buildMenu, SCENE } from '../../../shared/scenes';
 import { helpKeys } from '../../../shared/settings';
 import { NEON, reducedMotion } from '../../../shared/ui';

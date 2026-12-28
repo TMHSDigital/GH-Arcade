@@ -27,7 +27,7 @@ import { ArcadeControls } from '../../../shared/controls';
 import { frameMs } from '../../../shared/frame';
 import { GridCursor } from '../../../shared/grid-cursor';
 import { PauseController } from '../../../shared/pause';
-import { dailyOutcome, type DailyRun, dailyRunFrom } from '../../../shared/rng';
+import { dailyOutcome, type DailyRun, dailyRunFrom, diceFor } from '../../../shared/daily';
 import { endRun, SCENE } from '../../../shared/scenes';
 import { playNotes, SUCCESS_NOTES, tone } from '../../../shared/sfx';
 import { burstEmitter, dailyHudLabel, drawGrid, fadeInScene, floatText, hex, HUD_COLOR, HUD_LABEL_STYLE, hudText, impact, NEON, PIXEL_FONT, reducedMotion, showBanner } from '../../../shared/ui';
@@ -47,6 +47,8 @@ const HUD_X = { board: 240, score: 350, time: 470, turns: 570, button: 705 };
 export class GameScene extends Phaser.Scene {
   /** The daily challenge being played, or null in a normal game. */
   private daily: DailyRun | null = null;
+  /** Random choices by part: seeded in a daily challenge, Math.random otherwise. */
+  private dice = diceFor(null);
   private board!: Board;
   /** Which board of the run this is, counting from 0. */
   private boardNo = 0;
@@ -107,6 +109,7 @@ export class GameScene extends Phaser.Scene {
   init(data: { daily?: boolean } = {}): void {
     // Daily challenge: the same run of boards for everyone today.
     this.daily = dailyRunFrom(data, GAME_ID);
+    this.dice = diceFor(this.daily);
     this.boardNo = 0;
     this.lit = [];
     this.done = [];
@@ -234,8 +237,7 @@ export class GameScene extends Phaser.Scene {
     this.boardNo = n;
     const { cols, rows } = boardSize(n);
     // Each daily board has its own seeded sequence, so every player gets the same boards in order.
-    const next = this.daily ? this.daily.rng(`board:${n}`).next : Math.random;
-    this.board = generateBoard(cols, rows, next, WINDING);
+    this.board = generateBoard(cols, rows, this.dice(`board:${n}`).next, WINDING);
     const size = cols * rows;
     this.cell = Math.floor(Math.min(MAX_CELL, (WIDTH - 2 * BOARD_SIDE) / cols, (BOARD_BOTTOM - BOARD_TOP) / rows));
     this.ox = Math.floor((WIDTH - cols * this.cell) / 2);

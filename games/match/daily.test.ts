@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { allMoves, colorRows, fillBoard, findMove, reshuffle, resolveAll, swapGems } from './rules';
-import { dailyRng } from '../../shared/rng';
+import { dailyRng } from '../../shared/daily';
 
 // GAME_ID in config.ts; that module loads Phaser, so the id is repeated here.
 const GAME_ID = 'match';

@@ -29,7 +29,7 @@ import { getHighScore, trophiesFor } from '../../../shared/achievements';
 import { ArcadeControls } from '../../../shared/controls';
 import { frameMs } from '../../../shared/frame';
 import { PauseController } from '../../../shared/pause';
-import { dailyOutcome, type DailyRun, dailyRunFrom } from '../../../shared/rng';
+import { dailyOutcome, type DailyRun, dailyRunFrom, diceFor } from '../../../shared/daily';
 import { endRun, SCENE, TURN_COLORS } from '../../../shared/scenes';
 import { noise, playNotes, tone } from '../../../shared/sfx';
 import { dailyAllowed, type Turn, turnFrom, turnHudLines, type TurnData, TURNS_START } from '../../../shared/turns';
@@ -116,7 +116,7 @@ export class GameScene extends Phaser.Scene {
     // The daily is always Classic, so the day's result means the same for everyone.
     this.mode = !this.daily && data.mode === 'blitz' ? 'blitz' : 'classic';
     this.rules = MODES[this.mode];
-    this.random = this.daily ? this.daily.rng('sequence').next : Math.random;
+    this.random = diceFor(this.daily)('sequence').next;
     this.run = startRun(this.rules.lives, sequenceForRound(this.rules, 1, [], this.random));
     this.tally = newTally();
     this.over = false;

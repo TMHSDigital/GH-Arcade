@@ -3,7 +3,8 @@ import { cluesOf, FILLED, isSolved } from './clues';
 import { DAILY_DIFFICULTY, DIFFICULTIES, DIFFICULTY_ORDER, MAX_ATTEMPTS, MAX_DENSITY } from './config';
 import { generatePuzzle, randomPicture } from './generator';
 import { solvePuzzle } from './solver';
-import { createRng, dailyRng } from '../../shared/rng';
+import { dailyRng } from '../../shared/daily';
+import { createRng } from '../../shared/rng';
 
 /** How many seeds are tried per size: enough to catch a generator that leans on luck, quick enough to run every time. */
 const SEEDS = 40;

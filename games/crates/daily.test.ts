@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createRng, type DailyRun, dailyRng } from '../../shared/rng';
+import { type DailyRun, dailyRng } from '../../shared/daily';
+import { createRng } from '../../shared/rng';
 import { readCustom } from './custom';
 import { DAILY_RULES, type DailyLevel, dailyScore, handling, makeLevel, readyDaily, startDaily } from './daily';
 import { isSolved, tryMove } from './rules';

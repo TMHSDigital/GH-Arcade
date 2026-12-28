@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_LENGTH, MAX_REPEAT, MODES, PAD_COUNT } from './config';
 import { extendSequence, lengthForRound, makeSequence, nextPad, sequenceForRound, tailRun } from './sequence';
-import { createRng, dailyRng } from '../../shared/rng';
+import { dailyRng } from '../../shared/daily';
+import { createRng } from '../../shared/rng';
 
 /** The longest run of one pad anywhere in a sequence. */
 function longestRun(sequence: readonly number[]): number {

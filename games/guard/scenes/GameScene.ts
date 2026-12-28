@@ -34,7 +34,7 @@ import { trophiesFor } from '../../../shared/achievements';
 import { ArcadeControls } from '../../../shared/controls';
 import { frameSeconds } from '../../../shared/frame';
 import { PauseController } from '../../../shared/pause';
-import { createRng, dailyOutcome, type DailyRun, dailyRunFrom } from '../../../shared/rng';
+import { dailyOutcome, type DailyRun, dailyRunFrom, diceFor } from '../../../shared/daily';
 import { endRun, SCENE } from '../../../shared/scenes';
 import { noise, playNotes, SUCCESS_NOTES, tone } from '../../../shared/sfx';
 import { isTouchDevice } from '../../../shared/touch';
@@ -93,8 +93,8 @@ const METER = { x: WIDTH / 2 - 100, y: 573, width: 200, height: 9 } as const;
 export class GameScene extends Phaser.Scene {
   /** The daily challenge being played, or null in a normal game. */
   private daily: DailyRun | null = null;
-  /** Seeds a normal run's waves. A daily run takes its waves from the date instead. */
-  private runSeed = '';
+  /** Random choices by part: seeded in a daily challenge, Math.random otherwise. */
+  private dice = diceFor(null);
 
   private alive: boolean[] = [];
   private threats: Threat[] = [];
@@ -140,7 +140,7 @@ export class GameScene extends Phaser.Scene {
 
   init(data: { daily?: boolean } = {}): void {
     this.daily = dailyRunFrom(data, GAME_ID);
-    this.runSeed = `${Date.now()}:${Math.random()}`;
+    this.dice = diceFor(this.daily);
     this.alive = Array.from({ length: DOME_COUNT }, () => true);
     this.threats = [];
     this.shots = [];
@@ -226,8 +226,7 @@ export class GameScene extends Phaser.Scene {
     this.charge = MAX_CHARGE;
     // Swallows the press that picked a menu option or sat held through the tally.
     this.cooldown = 0.4;
-    const rng = this.daily ? this.daily.rng(`wave:${wave}`) : createRng(`${this.runSeed}:${wave}`);
-    this.spawns = generateWave(wave, rng);
+    this.spawns = generateWave(wave, this.dice(`wave:${wave}`));
     this.waveText.setText(`WAVE ${wave}`);
     showBanner(this, `WAVE ${wave}`, NEON.yellow, 200);
     reach('guard.wave5', wave);

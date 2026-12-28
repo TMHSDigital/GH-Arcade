@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_ID, HEIGHT, MAX_COLORS, WIDTH } from '../config';
 import { BubbleSprite, ensureBubbleTextures } from '../art';
-import { DAILY_MODES } from '../../../shared/rng';
+import { DAILY_MODES } from '../../../shared/daily';
 import { buildMenu, SCENE } from '../../../shared/scenes';
 import { helpKeys } from '../../../shared/settings';
 import { drawGrid, NEON, reducedMotion } from '../../../shared/ui';

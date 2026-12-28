@@ -1,4 +1,5 @@
-import { dailyRng, type DailyRun, dailyRunFrom, dailySeed, dayNumber, fnv1a } from './rng';
+import { type DailyRun, dailyRunFor, dailyRunFrom, dailySeed, dayNumber } from './daily';
+import { fnv1a } from './rng';
 import { isRecord, loadJSON, removeJSON, saveJSON } from './storage';
 
 /**
@@ -115,7 +116,7 @@ export function resolveRun<D extends string, S extends { difficulty: D; day: str
   const resumed = data.resume ? opts.load() : null;
   if (resumed) {
     const { day, difficulty } = resumed;
-    return { resumed, daily: day === null ? null : { day, past: false, rng: (part) => dailyRng(gameId, day, part) }, difficulty };
+    return { resumed, daily: day === null ? null : dailyRunFor(gameId, day, day), difficulty };
   }
   const daily = dailyRunFrom(data, gameId);
   const difficulty = daily ? opts.dailyDifficulty : data.difficulty && data.difficulty in opts.difficulties ? data.difficulty : opts.fallback;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { linkedDay } from '../../shared/modes';
-import { DAILY_KEEP } from '../../shared/rng';
+import { DAILY_KEEP } from '../../shared/daily';
 import { canReplay, MISSED_DAYS_SHOWN, missedDays, pastDailyHref } from './past-dailies';
 
 const TODAY = '2026-11-13';
