@@ -2,7 +2,7 @@
  * Couch-friendly hub navigation: arrow keys or a gamepad move between cabinet cards.
  *
  * Gamepad: d-pad / left stick move, A opens the game, B closes an open panel,
- * LB / RB go along the filters and the Surprise me button, where A presses the one in focus, Y opens Trophies, Start opens Settings.
+ * LB / RB go along the buttons above the cards (sharing today's results, the filters, Surprise me), where A presses the one in focus, Y opens Trophies, Start opens Settings.
  *
  * Inside an open panel the gamepad works its controls: up / down move between them (scrolling the
  * panel on the way), left / right change a slider or a list, A presses a button or ticks a box.
@@ -19,6 +19,11 @@ function cards(): HTMLAnchorElement[] {
 
 function columns(grid: HTMLElement): number {
   return Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length);
+}
+
+/** Whether the share panel is open over the hub. It has its own buttons and keys (shared/overlay-panel.ts). */
+function overlayOpen(): boolean {
+  return document.querySelector('.overlay-panel') !== null;
 }
 
 function openDialog(): HTMLDialogElement | null {
@@ -164,7 +169,7 @@ function activatePanelControl(dialog: HTMLDialogElement): void {
 }
 
 /** The buttons above the grid that a gamepad can reach. */
-const ABOVE_GRID = '#filters button, #surprise';
+const ABOVE_GRID = '#share-dailies, #filters button, #surprise';
 
 /** Moves the focus along the buttons above the grid, around the ends. */
 function moveAboveGrid(dir: number): void {
@@ -252,7 +257,8 @@ export function initHubNavigation(): void {
       const waiting = dialog?.querySelector<HTMLElement>('.rebind.listening') ?? null;
       // The press that answers a waiting row may have been taken earlier in this frame, so the row no
       // longer waits: that press is spent, and must not also close the dialog or press something in it.
-      const answered = wasWaiting && !waiting;
+      // Nor does a press meant for the share panel move or press anything on the page under it.
+      const answered = (wasWaiting && !waiting) || overlayOpen();
       wasWaiting = waiting !== null;
       const pressed = (k: string) => !answered && down.has(k) && !prev.has(k);
 

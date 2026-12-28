@@ -24,3 +24,19 @@ export function dailiesToday(games: readonly GameEntry[], playedToday: (slug: st
 export function dailiesTodayText({ total, played }: Pick<DailiesToday, 'total' | 'played'>): string {
   return played >= total ? `Dailies today: all ${total} played` : `Dailies today: ${played} of ${total} played`;
 }
+
+export interface DailyResult {
+  title: string;
+  score: number;
+}
+
+/** "Neon Stack" as "Stack", to keep the share line short. */
+function shortGameTitle(title: string): string {
+  return title.startsWith('Neon ') ? title.slice(5) : title;
+}
+
+/** The line that shares a day's results, in the order given: "GH Arcade dailies 2026-12-04: Stack 48,200, Hop 1,330 (2 of 15)". */
+export function dailyResultsText(day: string, total: number, results: readonly DailyResult[]): string {
+  const scores = results.map(({ title, score }) => `${shortGameTitle(title)} ${score.toLocaleString('en-US')}`).join(', ');
+  return `GH Arcade dailies ${day}: ${scores} (${results.length} of ${total})`;
+}

@@ -1,7 +1,10 @@
 import type { GameEntry } from '../../games/registry';
-import { msUntilNextDaily, playedDaily, waitText } from '../../shared/rng';
+import { dailySeed, getDailyBest, msUntilNextDaily, playedDaily, waitText } from '../../shared/rng';
+import { openSharePanel } from '../../shared/share-panel';
+import { shareResult } from '../../shared/share';
+import { showToast } from '../../shared/toast';
 import { cardHref } from './cards';
-import { dailiesToday, dailiesTodayText } from './dailies-today';
+import { dailyResultsText, dailiesToday, dailiesTodayText } from './dailies-today';
 import { escapeHtml } from './html';
 
 /**
@@ -15,9 +18,33 @@ import { escapeHtml } from './html';
 export function initDailyBanner(render: () => void, dailyGames: readonly GameEntry[]): () => void {
   const banner = document.querySelector<HTMLParagraphElement>('#next-daily')!;
   const summary = document.createElement('span');
+  const share = document.createElement('button');
+  share.type = 'button';
+  share.id = 'share-dailies';
+  share.className = 'text-button';
+  share.textContent = "Share today's results";
   const left = document.createElement('span');
   left.className = 'dailies-left';
-  banner.replaceChildren(summary, left);
+  banner.replaceChildren(summary, share, left);
+
+  let sharing = false;
+  share.addEventListener('click', () => {
+    void (async () => {
+      if (sharing) return;
+      sharing = true;
+      const day = dailySeed();
+      const results = dailyGames
+        .filter((game) => playedDaily(game.slug, day))
+        .map((game) => ({ title: game.title, score: getDailyBest(game.slug, day) }));
+      const text = dailyResultsText(day, dailyGames.length, results);
+      const url = window.location.origin + window.location.pathname;
+      const outcome = await shareResult(text, url);
+      if (outcome === 'copied') showToast('Copied', 'Paste your results anywhere');
+      // A gamepad press or a browser that refuses to share or copy gets the panel to copy from instead.
+      if (outcome === 'failed') openSharePanel(text, url, () => (sharing = false), 'results');
+      else sharing = false;
+    })();
+  });
 
   // The line is redrawn every minute and on every keystroke in the search box, so the links are
   // only rebuilt when they change: one that has the focus keeps it.
@@ -29,6 +56,8 @@ export function initDailyBanner(render: () => void, dailyGames: readonly GameEnt
     const html = links ? `Still to play: ${links}` : '';
     if (html !== shownLeft) left.innerHTML = shownLeft = html;
     left.hidden = !html;
+    // Nothing to share before the first result of the day.
+    share.hidden = today.played === 0;
   };
   const scheduleDailyRollover = () => {
     // A moment past midnight, so the new date is certain to be in force when the cards are redrawn.

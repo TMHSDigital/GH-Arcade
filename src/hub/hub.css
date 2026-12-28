@@ -538,6 +538,19 @@ main {
 
 .rebind.listening { border-color: var(--yellow); color: var(--yellow); }
 
+/* The buttons of the share panel (shared/overlay-panel.css), which take their look from the page: here, the hub's own. */
+.overlay-panel .game-button {
+  font: 500 13px var(--sans);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.overlay-panel .game-button:hover,
+.overlay-panel .game-button:focus-visible { border-color: var(--cyan); outline: none; }
+
 /* The control a gamepad is on inside a panel (src/hub/navigation.ts). */
 .panel .nav-focus { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .text-button { margin-top: 8px; }

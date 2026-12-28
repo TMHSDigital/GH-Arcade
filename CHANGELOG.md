@@ -2,6 +2,16 @@
 
 Notable changes to GH Arcade, newest first. The site deploys from `main` on every push, so there are no version numbers; entries are grouped by the date they reached `main`. The [roadmap](README.md#roadmap) lists what is planned.
 
+## 2026-12-28
+
+### Added
+
+- Hub: Share today's results copies or shares a line with every daily played today and its score, with a link to the arcade. It shows once you have played one.
+
+### Fixed
+
+- A two-player TURNS match counts toward the games played in the Trophies panel and the Insert Another Coin trophy, as a versus match does.
+
 ## 2026-12-27
 
 ### Added
@@ -51,7 +61,6 @@ Notable changes to GH Arcade, newest first. The site deploys from `main` on ever
 - Neon Stack: a piece can no longer be kept off the stack forever by turning it against the floor.
 - Neon Crates: the hint search now stops at a memory cap on large pasted levels and stores less per position.
 - The licenses of the libraries and fonts the site uses are published with it, linked at the bottom of the hub.
-- A two-player TURNS match counts toward the games played in the Trophies panel and the Insert Another Coin trophy, as a versus match does.
 
 ## 2026-12-26
 
