@@ -7,7 +7,7 @@ const SITE = 'https://arcade.example';
 const GAME = { id: 'gh-arcade-pong', name: 'Neon Pong' };
 
 const html = await phoneHtml(HOST);
-const [sdk, script] = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+const [sdk, script] = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)].map((m) => m[1]);
 
 describe('phone.html', () => {
   it('runs the pinned SDK and its own script by hash, and no code from the service', () => {
