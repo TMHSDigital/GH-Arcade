@@ -171,8 +171,9 @@ export function formatNextSteps(slug, options = {}) {
     'Still to do by hand:',
     `  - games/registry.json: write the ${card.join(', ').replace(/, ([^,]*)$/, ' and $1')} for the hub card`,
     `  - public/thumbs/${slug}.jpg: add a 16:9 screenshot and set "thumbnail" in the registry entry (optional)`,
-    `  - README.md, once you set "thumbnail": add ── ${slug}/ to the project layout tree, a game card, and rows to the controls and scoring tables`,
-    '  - README.md, too: raise the counts of games, daily games and trophies (the tests compare them)',
+    '  - README.md, once you set "thumbnail": add a card to the grid of games, with the thumbnail as its picture, and raise the counts of games, daily games and trophies',
+    '  - docs/PLAYING.md, then too: add a row to the controls and scoring tables, and raise its counts of daily games and trophies',
+    `  - docs/DEVELOPMENT.md, then too: add ── ${slug}/ to the project layout tree (the tests check all three pages)`,
     `  - games/${slug}/trophies.ts: add trophies for the game (optional)`,
     '  - Keep the scene keys Menu, Game and GameOver (SCENE in shared/scenes.ts); pause and game over rely on them',
     ...(options.daily

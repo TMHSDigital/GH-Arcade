@@ -116,21 +116,29 @@ describe('2-player tag', () => {
   });
 });
 
-describe('README project layout', () => {
+const page = (path: string) => readFileSync(resolve(gamesDir, '..', path), 'utf8');
+// Freshly scaffolded games have no thumbnail yet and are not required on the pages below.
+const shown = games.filter((g) => g.thumbnail);
+
+describe('project layout in docs/DEVELOPMENT.md', () => {
   it('lists every game folder', () => {
-    const readme = readFileSync(resolve(gamesDir, '..', 'README.md'), 'utf8');
-    // Freshly scaffolded games have no thumbnail yet and are not required in the README layout tree.
-    const missing = games.filter((g) => g.thumbnail && !readme.includes(`── ${g.slug}/`)).map((g) => g.slug);
-    expect(missing).toEqual([]);
+    const guide = page('docs/DEVELOPMENT.md');
+    expect(shown.filter((g) => !guide.includes(`── ${g.slug}/`)).map((g) => g.slug)).toEqual([]);
   });
 });
 
-describe('README counts', () => {
-  const readme = readFileSync(resolve(gamesDir, '..', 'README.md'), 'utf8');
-  // As above, a game counts once it has its thumbnail.
-  const listed = games.filter((g) => g.thumbnail);
-  const daily = listed.filter((g) => g.tags.includes('daily')).length;
-  const trophies = TROPHIES.filter((t) => t.game === 'arcade' || listed.some((g) => g.slug === t.game)).length;
+describe('docs/PLAYING.md', () => {
+  it.each(['Controls', 'Scoring'])('has a row for every game under %s', (heading) => {
+    const section = page('docs/PLAYING.md').split(/^## /m).find((s) => s.startsWith(heading))!;
+    expect(shown.filter((g) => !section.includes(`| **${g.title}** |`)).map((g) => g.slug)).toEqual([]);
+  });
+});
+
+describe('counts in the README and docs', () => {
+  const daily = shown.filter((g) => g.tags.includes('daily')).length;
+  const trophies = TROPHIES.filter((t) => t.game === 'arcade' || shown.some((g) => g.slug === t.game)).length;
+  const readme = page('README.md');
+  const cards = readme.match(/<(h3|b)><a href="[^"]*\/games\/[^"]*">/g)!.length;
   const words = (n: number) => {
     const small = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
     const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
@@ -139,24 +147,31 @@ describe('README counts', () => {
   };
 
   it.each([
-    ['the badge', `badge/games-${listed.length}-`],
-    ['the summary line', `<b>${listed.length} games</b> · <b>${daily}</b> with a daily challenge`],
-    ['the two-player games in the summary line', `<b>${listed.filter((g) => g.tags.includes('2-player')).length}</b> with modes for two or more players`],
-    ['the trophies in the summary line', `<b>${trophies}</b> trophies to earn`],
-    ['the daily challenges row', `| ${words(daily)} games have a Daily mode`],
-    ['the trophies row', `| ${trophies} trophies across the arcade`],
-    ['the roadmap', `[${words(listed.length)} games](#games)`],
-  ])('are right in %s', (_place, text) => {
-    expect(readme).toContain(text);
+    ['README.md', 'the summary line', `<b>${shown.length} games</b> · <b>${daily}</b> with a daily challenge`],
+    ['README.md', 'the two-player games in the summary line', `<b>${shown.filter((g) => g.tags.includes('2-player')).length}</b> for two or more players`],
+    ['README.md', 'the trophies in the summary line', `<b>${trophies}</b> trophies to earn`],
+    ['README.md', 'the heading over the grid', `### And ${cards - (readme.match(/<h3><a href="[^"]*\/games\//g)?.length ?? 0)} more cabinets`],
+    ['README.md', 'the daily feature', `In ${daily} games, everyone gets the same run`],
+    ['README.md', 'the progress feature', `${trophies} trophies and unfinished puzzles`],
+    ['docs/PLAYING.md', 'the daily challenges', `${words(daily)} games have a Daily mode`],
+    ['docs/PLAYING.md', 'the trophies', `${trophies} trophies across the arcade`],
+  ])('are right in %s, %s', (path, _place, text) => {
+    expect(page(path)).toContain(text);
+  });
+
+  it('come from one README card with a play link for every game', () => {
+    const missing = shown.filter((g) => readme.split(`/games/${g.slug}/">${g.title}</a></`).length !== 2).map((g) => g.slug);
+    expect(missing).toEqual([]);
+    expect(cards).toBe(shown.length);
   });
 
   it('says DAILY on the card of every game with a daily challenge, and on no other', () => {
     // A card's line of labels is the first <sub> after its heading.
     const labels = (g: (typeof games)[number]) => {
-      const at = readme.indexOf(`>${g.title}</a></h3>`);
+      const at = readme.indexOf(`>${g.title}</a></`);
       return at < 0 ? '' : (/<sub>(.*?)<\/sub>/.exec(readme.slice(at))?.[1] ?? '');
     };
-    const said = listed.filter((g) => labels(g).split(' · ').includes('DAILY')).map((g) => g.slug);
-    expect(said).toEqual(listed.filter((g) => g.tags.includes('daily')).map((g) => g.slug));
+    const said = shown.filter((g) => labels(g).split(' · ').includes('DAILY')).map((g) => g.slug);
+    expect(said).toEqual(shown.filter((g) => g.tags.includes('daily')).map((g) => g.slug));
   });
 });

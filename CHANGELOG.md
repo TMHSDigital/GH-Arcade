@@ -8,6 +8,10 @@ Notable changes to GH Arcade, newest first. The site deploys from `main` on ever
 
 - Hub: Share today's results copies or shares a line with every daily played today and its score, with a link to the arcade. It shows once you have played one.
 
+### Changed
+
+- The README shows real gameplay at the top, six featured games and a grid of the rest, and loads in under a third of the size. Controls and scoring moved to docs/PLAYING.md, and the toolkit, the scripts and making a game to docs/DEVELOPMENT.md.
+
 ### Fixed
 
 - A two-player TURNS match counts toward the games played in the Trophies panel and the Insert Another Coin trophy, as a versus match does.

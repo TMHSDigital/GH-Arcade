@@ -98,16 +98,16 @@ describe('scaffold', () => {
     expect(readRegistry()[1].added).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  it('mentions the README layout tree in the post-scaffold checklist', () => {
+  it('names the pages to add the game to in the post-scaffold checklist', () => {
     const text = formatNextSteps('space-dodge');
-    expect(text).toContain('README.md');
+    for (const file of ['README.md', 'docs/PLAYING.md', 'docs/DEVELOPMENT.md']) expect(text).toContain(file);
     expect(text).toContain('── space-dodge/');
   });
 
   it('passes games/registry.test.ts for a freshly scaffolded game', () => {
     const copyRoot = mkdtempSync(join(tmpdir(), 'gh-arcade-registry-'));
     try {
-      for (const dir of ['games', 'shared']) {
+      for (const dir of ['games', 'shared', 'docs']) {
         cpSync(join(repoRoot, dir), join(copyRoot, dir), { recursive: true });
       }
       for (const file of ['README.md', 'package.json', 'vitest.config.ts']) {
