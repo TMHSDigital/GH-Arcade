@@ -135,6 +135,7 @@ GH-Arcade/
 ├── index.html              # Arcade hub page
 ├── 404.html                # "No cabinet" page GitHub Pages shows for missing addresses
 ├── src/hub/                # Hub script and styles (cards, filters, install, settings and trophies panels)
+├── src/sw/                 # Service worker: offline play, and checking saved files against the build
 ├── games/
 │   ├── registry.json       # The list of games shown on the hub
 │   ├── _template/          # Starter game copied by `npm run new-game`
@@ -168,8 +169,9 @@ GH-Arcade/
 ├── public/                 # Favicon, app icons, hub thumbnails and the share image, copied as-is
 ├── build/                  # Shared page head tags (titles, link previews, CSP) and game-page HTML
 ├── scripts/new-game.mjs    # Game scaffolder
+├── scripts/boot-check.mjs  # Starts every built page in headless Chrome
 ├── vite.config.ts          # Multi-page build, game auto-discovery and the PWA service worker
-└── .github/workflows/      # Pull-request checks, build and deploy to GitHub Pages
+└── .github/workflows/      # Pull-request checks, CodeQL scan, build and deploy to GitHub Pages
 ```
 
 Each Phaser game folder has the same shape: `index.html`, `main.ts` (boots Phaser), `config.ts` (tuning constants), `trophies.ts` and `scenes/` (menu and game). The `index.html` files hold only the canvas container and the script tag; [`build/game-pages.ts`](../build/game-pages.ts) adds the shared head tags, the title from the registry, the back link and the loader to every game page.
